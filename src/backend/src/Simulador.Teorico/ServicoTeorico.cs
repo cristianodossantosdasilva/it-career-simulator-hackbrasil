@@ -34,7 +34,10 @@ public sealed class ServicoTeorico(BancoQuestoes banco)
         int quantidade;
         if (escopo == "personalizado")
         {
-            var topicos = pedido?.Topicos?.Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t.Trim()).ToArray() ?? [];
+            // O front envia o nome do dominio ("Acesso e contas"); o banco filtra pelo id ("acesso").
+            var topicos = pedido?.Topicos?.Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t.Trim())
+                .Select(t => banco.Dominios.FirstOrDefault(d => string.Equals(d.Nome, t, StringComparison.OrdinalIgnoreCase))?.Id ?? t)
+                .ToArray() ?? [];
             if (topicos.Length > 0)
             {
                 var conhecidos = banco.Todas.SelectMany(x => new[] { x.Dominio, x.Topico }).ToHashSet(StringComparer.OrdinalIgnoreCase);

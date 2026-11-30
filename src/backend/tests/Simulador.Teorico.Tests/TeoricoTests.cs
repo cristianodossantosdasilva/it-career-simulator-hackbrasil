@@ -303,6 +303,21 @@ public class TeoricoApiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.True(json.GetProperty("total").GetInt32() >= 120);
     }
 
+    [Theory]
+    [InlineData("Acesso e contas")]
+    [InlineData("Redes")]
+    [InlineData("Hardware")]
+    [InlineData("Sistemas e ERP")]
+    [InlineData("Segurança")]
+    [InlineData("Backup e continuidade")]
+    public async Task ProvaPersonalizadaAceitaNomeDoDominioEnviadoPeloFront(string nome)
+    {
+        var resp = await _client.PostAsJsonAsync("/api/teorico/provas", new { formato = "pratica", escopo = "personalizado", topicos = new[] { nome }, quantidade = 10, semente = 3 });
+        Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+        var prova = await resp.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(10, prova.GetProperty("questoes").GetArrayLength());
+    }
+
     [Fact]
     public async Task FluxoCompletoDeProvaSemGabaritoNoPayload()
     {
