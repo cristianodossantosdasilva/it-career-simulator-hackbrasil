@@ -13,7 +13,7 @@ import {
   carregarEstadoAcademia,
   criarEstadoInicialAcademia,
   nivelPorCenarioId,
-  obterPatente,
+  obterNivelAtual,
   obterProximaAcao,
 } from './catalogoEducacional'
 
@@ -120,10 +120,10 @@ describe('Progresso e estado salvo', () => {
     expect(calcularProgressoNivel(estado, 'n3-c-seguranca-dados').p).toBe(0)
     estado.labsDone = ['triagem-engenharia-social']
     expect(calcularProgressoNivel(estado, 'n3-c-seguranca-dados').p).toBe(50)
-    expect(obterPatente(estado)).toBe('Cadete (iniciante)')
+    expect(obterNivelAtual(estado)).toBe('Iniciante')
     estado.labsDone = ['triagem-engenharia-social', 'diagnostico-sql-readonly']
     expect(calcularProgressoNivel(estado, 'n3-c-seguranca-dados').p).toBe(100)
-    expect(obterPatente(estado)).toBe('N3-C Segurança e Dados')
+    expect(obterNivelAtual(estado)).toBe('N3-C Segurança e Dados')
   })
 
   it('os cenários novos contam como laboratório concluído', () => {

@@ -32,7 +32,7 @@ export interface ItemMenu {
 export const SECOES_MENU: readonly SecaoMenu[] = ['Estudo', 'Avaliar', 'Progresso']
 
 export const ITENS_MENU: readonly ItemMenu[] = [
-  { id: 'inicio', rotulo: 'Início', icone: 'marca', secao: 'Estudo', grupo: 'principal', pagina: 'inicio' },
+  { id: 'inicio', rotulo: 'Início', icone: 'inicio', secao: 'Estudo', grupo: 'principal', pagina: 'inicio' },
   { id: 'carreira', rotulo: 'Carreira', icone: 'carreira', secao: 'Estudo', grupo: 'principal', pagina: 'carreira' },
   { id: 'aprender', rotulo: 'Aprender', icone: 'aprender', secao: 'Estudo', grupo: 'mais', pagina: 'aprender' },
   { id: 'praticar', rotulo: 'Praticar', icone: 'praticar', secao: 'Estudo', grupo: 'mais', pagina: 'praticar' },

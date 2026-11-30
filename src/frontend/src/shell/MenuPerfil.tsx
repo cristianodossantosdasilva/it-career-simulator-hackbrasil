@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
-import { LEVELS, type EstadoAcademia, type NivelId, obterPatente } from '../educacao/catalogoEducacional'
+import { LEVELS, type EstadoAcademia, type NivelId, obterNivelAtual } from '../educacao/catalogoEducacional'
 import { Icone } from '../ui/Icone'
 
 export interface ApiMenuPerfil {
@@ -20,7 +20,7 @@ export function MenuPerfil({ estado, xpTotal, onMudarFoco, onAbrirCurriculo, chi
   const raizRef = useRef<HTMLDivElement>(null)
   const botaoRef = useRef<HTMLButtonElement>(null)
   const idPainel = useId()
-  const patente = obterPatente(estado)
+  const nivelAtual = obterNivelAtual(estado)
 
   useEffect(() => {
     if (!aberto) return
@@ -61,8 +61,8 @@ export function MenuPerfil({ estado, xpTotal, onMudarFoco, onAbrirCurriculo, chi
           <h2 className="menu-perfil-titulo">Seu progresso</h2>
           <dl className="menu-perfil-dados">
             <div>
-              <dt>Patente</dt>
-              <dd>{patente}</dd>
+              <dt>Nível</dt>
+              <dd>{nivelAtual}</dd>
             </div>
             <div>
               <dt>Sequência</dt>

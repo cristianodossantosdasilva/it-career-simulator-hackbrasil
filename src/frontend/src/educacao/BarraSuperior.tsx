@@ -107,10 +107,6 @@ export function BarraSuperior({
   return (
     <>
       <div className="shell-rail">
-        <div className="shell-rail-marca" aria-hidden="true">
-          <Icone nome="marca" />
-          <span className="shell-rail-marca-texto so-desktop">IT Career Simulator</span>
-        </div>
         <nav className="nav-principal" aria-label="Navegação principal">
           <ul className="nav-principal-lista">
             {SECOES_MENU.map((secao) => {

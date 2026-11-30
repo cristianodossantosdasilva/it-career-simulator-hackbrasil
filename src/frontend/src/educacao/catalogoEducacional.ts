@@ -1200,12 +1200,12 @@ export function obterProximaAcao(estado: EstadoAcademia) {
   }
 }
 
-export function obterPatente(estado: EstadoAcademia): string {
-  let patente = 'Cadete (iniciante)'
+export function obterNivelAtual(estado: EstadoAcademia): string {
+  let nivelAtual = 'Iniciante'
   for (const L of LEVELS) {
-    if (calcularProgressoNivel(estado, L.id).p === 100) patente = L.nome
+    if (calcularProgressoNivel(estado, L.id).p === 100) nivelAtual = L.nome
   }
-  return patente
+  return nivelAtual
 }
 
 export function responderMentor(raw: string): string {

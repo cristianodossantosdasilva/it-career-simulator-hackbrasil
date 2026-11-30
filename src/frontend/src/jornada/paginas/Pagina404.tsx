@@ -29,7 +29,7 @@ export function Pagina404({ rota }: { rota: Rota404 }) {
       </header>
       <div className="acoes-linha">
         <LinkInterno href="/" className="btn btn-primary">
-          <Icone nome="marca" tamanho={20} />
+          <Icone nome="inicio" tamanho={20} />
           <span>Ir para o Início</span>
         </LinkInterno>
         {ofereceOPlano && (

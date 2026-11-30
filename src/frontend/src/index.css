@@ -536,16 +536,6 @@ button.chip { min-height: 38px; cursor: pointer; }
   background: var(--bg-surface);
   border-right: 1px solid var(--border-subtle);
 }
-.shell-rail-marca {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  margin-bottom: var(--space-2);
-  border-radius: var(--radius-md);
-  background: var(--accent-primary);
-  color: var(--accent-contrast);
-}
 .nav-principal { flex: 1 1 auto; width: 100%; }
 .nav-principal-lista {
   list-style: none;
@@ -752,6 +742,8 @@ a.nav-item { display: inline-flex; align-items: center; justify-content: center;
   .so-mobile { display: none !important; }
 }
 @media (max-width: 1023.98px) {
+  /* Na barra estreita o rotulo do grupo nao cabe (aparecia cortado). */
+  .nav-grupo-rotulo { display: none; }
   .barra-contexto-marca,
   .barra-contexto-separador { display: none; }
   .dado-contexto { padding: 0 var(--space-1); }
@@ -780,7 +772,6 @@ a.nav-item { display: inline-flex; align-items: center; justify-content: center;
     border-right: 0;
     border-top: 1px solid var(--border-subtle);
   }
-  .shell-rail-marca,
   .nav-principal-lista { flex-direction: row; align-items: stretch; height: 100%; gap: 0; }
   .nav-principal-lista > li { flex: 1 1 0; min-width: 0; display: flex; }
   /* Cada seção pesa o número de itens visíveis no celular e a lista interna ocupa a célula inteira:
@@ -865,22 +856,6 @@ a.nav-item { display: inline-flex; align-items: center; justify-content: center;
     align-items: stretch;
     padding: var(--space-4) var(--space-3);
     overflow-y: auto;
-  }
-  .shell-rail-marca {
-    width: auto;
-    height: auto;
-    min-height: var(--touch-target);
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    justify-content: flex-start;
-  }
-  .shell-rail-marca-texto {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-bold);
-    color: var(--accent-contrast);
-    white-space: nowrap;
   }
   .nav-principal-lista {
     padding: 0;
