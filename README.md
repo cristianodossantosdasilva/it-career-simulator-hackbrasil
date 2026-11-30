@@ -2,7 +2,7 @@
 
 Escola técnica digital de aprender fazendo. A pessoa pratica a rotina real de uma profissão de TI, com chamados, ferramentas e decisões em um ambiente simulado, e revê o que fez depois.
 
-Projeto do time **CVE-K** (Cristiano dos Santos da Silva, Enzo Modesto Nascimento dos Santos e Kauan Soares Dantas) para o **Hack Brasil 2026**, trilha **Acesso à educação**, rota **Suporte de TI**.
+Projeto do time **CVE-K** (Cristiano dos Santos da Silva) para o **Hack Brasil 2026**, trilha **Acesso à educação**, rota **Suporte de TI**.
 
 - **Demonstração pública (sem login):** https://it-career-simulator-hackbrasil.vercel.app
 - **Licença:** proprietária, todos os direitos reservados. Veja [LICENSE](LICENSE) e a seção [Licença](#licença).

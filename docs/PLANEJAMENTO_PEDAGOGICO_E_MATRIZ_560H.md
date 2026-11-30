@@ -364,17 +364,13 @@ O uso preparatório e educacional de interfaces e conceitos inspirados em fabric
 ```mermaid
 flowchart TD
     COMITE["Conselho de Concepcao Tecnica e Pedagogica<br/>Cristiano Silva + Antigravity e Orchestrator (Argon)"]
-    TIME["Time CVE-K — Hack Brasil 2026<br/>3 Integrantes Ativos"]
+    TIME["Time CVE-K — Hack Brasil 2026<br/>1 Integrante"]
 
     COMITE --> TIME
 
     LID["Cristiano dos Santos da Silva<br/>(Lideranca, Arquitetura, Ciberseguranca,<br/>Cloud, .NET/React/Postgres e IA)"]
-    ENZ["Enzo Modesto Nascimento dos Santos<br/>(Desenvolvimento Backend / Dados / QA)"]
-    KAU["Kauan Soares Dantas<br/>(Frontend / UX / Automacao e Testes)"]
 
     TIME --> LID
-    TIME --> ENZ
-    TIME --> KAU
 ```
 
 ### 8.2. Organograma Operacional da Empresa Simulada (*Aurora Logística S.A.* — `aurora.local`)

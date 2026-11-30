@@ -5,7 +5,7 @@
 
 ---
 
-## Divisão de Frentes do Time CVE-K (3 Integrantes Ativos)
+## Divisão de Frentes do Time CVE-K (1 Integrante)
 
 - **Liderança, Arquitetura, Segurança e Motor:** Motor determinístico (`Simulador.Dominio`), cenários e *Chaos Injector* (`Simulador.Cenarios`), `Simulador.Dialogo`, `Simulador.Avaliacao` (`JCS UTF-8 + ECDSA P-256`), segurança da API (`UseForwardedHeaders`, limites e trava `Demo:PermitirParametrosDeTeste`), arquitetura pedagógica e deploy.
 - **Backend, API, Persistência e CI:** `Simulador.Itsm`, `Simulador.Infra` (`PostgreSQL 17` append-only c/ expurgo `>2 dias` + `InMemory`), `Simulador.Api`, suítes automatizadas (`xUnit` + integração PostgreSQL) e workflow GitHub Actions.
