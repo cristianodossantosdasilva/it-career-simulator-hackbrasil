@@ -5,7 +5,6 @@ Este é o repositório oficial do **IT Career Simulator — Simulador Prático d
 ## 1. Time CVE-K (1 Integrante)
 - **Cristiano dos Santos da Silva** (`LIDERANÇA`) — Cibersegurança, Cloud, Eng. Software (.NET, Python, React/TS, PostgreSQL) e IA.
 
-*(Equipe atualizada com 1 integrante no painel oficial do evento até o prazo de submissão.)*
 
 ## 2. Trilha Escolhida
 - **Acesso à educação** (Trilha 3 — até 5 finalistas por trilha).
