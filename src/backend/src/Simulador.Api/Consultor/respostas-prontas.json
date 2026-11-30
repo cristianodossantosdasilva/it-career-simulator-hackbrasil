@@ -1,22 +1,42 @@
 [
   {
-    "gatilhos": ["programar", "programacao", "codigo", "desenvolvimento"],
-    "texto": "Para começar em Suporte de TI você não precisa saber programar. O que ajuda é gostar de resolver problemas e de explicar com calma. Desenvolvimento de software é uma das carreiras que chegam em breve ao simulador."
+    "gatilhos": ["suporte", "o que faz", "rotina", "atendimento", "chamado", "help desk", "service desk"],
+    "texto": "O profissional de Suporte de TI atende chamados de usuários, investiga problemas de acesso, rede ou sistemas, aplica a menor correção segura e registra tudo no ITSM. No simulador, você pratica isso do Help Desk N1 até o nível N3."
   },
   {
-    "gatilhos": ["suporte", "o que faz", "profissional", "chamado"],
-    "texto": "Quem trabalha com Suporte de TI atende pessoas que têm um problema com computador, rede ou acesso, descobre a causa e registra o que foi feito. No simulador você pratica essa rotina em chamados fictícios."
+    "gatilhos": ["programar", "codigo", "programacao", "saber programar", "preciso programar"],
+    "texto": "Não precisa saber programar para começar em Suporte de TI. A rotina foca em atender pessoas, investigar acessos, rede e logs. No nível N3 há noções de SQL somente leitura e containers, ensinadas passo a passo nas aulas."
   },
   {
-    "gatilhos": ["comecar", "comeco", "iniciar", "por onde"],
-    "texto": "Um bom começo é abrir a sua trilha de Suporte de TI: aprenda os conceitos, faça os simulados e depois pratique no laboratório. Vá no seu ritmo."
+    "gatilhos": ["comeco", "comecar", "iniciar", "primeiro passo", "por onde"],
+    "texto": "Comece respondendo ao consultor vocacional para ver sua trilha indicada. Em Suporte de TI, siga os três passos em ordem: 1) Aprender com microaulas curtas, 2) Simulados teóricos para fixar e 3) Lab na Mesa de Trabalho."
   },
   {
-    "gatilhos": ["outras carreiras", "quando", "em breve", "infraestrutura", "dados", "nuvem"],
-    "texto": "Infraestrutura e nuvem, Desenvolvimento de software e Dados e análise estão em implementação e chegam em breve. Enquanto isso, a rotina de Suporte de TI tem muito em comum com elas."
+    "gatilhos": ["quando", "outras carreiras", "outras areas", "chegam", "em breve", "novas trilhas"],
+    "texto": "Nesta edição, apenas Suporte de TI está completa. Infraestrutura e nuvem, Desenvolvimento de software e Dados e análise estão em construção e aparecem como prévia na página Minha trilha, ainda sem data definida."
+  },
+  {
+    "gatilhos": ["infraestrutura", "infra", "nuvem", "cloud", "redes", "servidor"],
+    "texto": "A carreira de Infraestrutura e nuvem trata de servidores, redes corporativas e serviços em nuvem, e está em preparação. Enquanto ela não abre, você já pode praticar redes, DNS, containers e backup na trilha de Suporte de TI."
+  },
+  {
+    "gatilhos": ["desenvolvimento", "dev", "software", "desenvolvedor", "aplicacoes"],
+    "texto": "A carreira de Desenvolvimento de software foca em construção, testes e manutenção de aplicações, e chegará em breve. Para já experimentar a rotina técnica em TI, você pode começar pela trilha disponível de Suporte de TI."
+  },
+  {
+    "gatilhos": ["dados", "analise", "analista de dados", "sql", "bi"],
+    "texto": "A carreira de Dados e análise foca em consultas, modelagem e análise de dados para decisões, e chegará em breve. Enquanto isso, você já encontra introdução a SQL somente leitura na etapa N3 de Suporte de TI."
+  },
+  {
+    "gatilhos": ["certificacao", "certificacoes", "certificado", "comptia", "itil"],
+    "texto": "O catálogo cita CompTIA A+, ITIL 4 Foundation, Network+, Security+ e fundamentos de nuvem apenas como referências de mercado. O simulador não tem parceria com emissores, não equivale a provas oficiais e não emite certificado."
+  },
+  {
+    "gatilhos": ["laboratorio", "lab", "mesa de trabalho", "simulador", "juiz", "como funciona"],
+    "texto": "No Lab, você atende chamados fictícios da Aurora Logística usando ITSM, Chat, SimuDesk e Intranet, sem precisar de login. Ao concluir, o Juiz 360º avalia suas ações por critérios objetivos na tela de Revisão."
   },
   {
     "gatilhos": [],
-    "texto": "Posso falar sobre as carreiras do IT Career Simulator. Hoje a trilha completa é a de Suporte de TI, e as outras chegam em breve. Que tal perguntar o que faz um profissional de Suporte de TI ou por onde começar?"
+    "texto": "Posso ajudar você a entender as carreiras do IT Career Simulator, como Suporte de TI, Infraestrutura e nuvem, Desenvolvimento de software e Dados e análise, além das etapas, aulas e laboratório. Sobre qual carreira quer saber?"
   }
 ]

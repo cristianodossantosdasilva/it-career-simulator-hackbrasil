@@ -17,6 +17,7 @@ import { DiagnosticoRapido } from '../demonstracao/DiagnosticoRapido'
 import { navegar } from '../navegacao/navegador'
 import { NOME_PAGINA, type RotaResolvida, enderecoDe } from '../navegacao/rotas'
 import '../consultor.css'
+import { PainelConsultorIA } from '../consultor/PainelConsultorIA'
 
 type RotaDiagnostico = Extract<RotaResolvida, { pagina: 'diagnostico' }>
 
@@ -204,6 +205,7 @@ export function PaginaDiagnostico({ rota }: { rota: RotaDiagnostico }) {
           </div>
         </section>
       )}
+      {!rota.rapido && estado.fase === 'indicacao' && indicacao && <PainelConsultorIA carreira={indicacao.rotaId} />}
     </div>
   )
 }

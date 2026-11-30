@@ -5,6 +5,7 @@ import { useArmazenamentoJornada } from '../contextoArmazenamentoJornada'
 import { LinkInterno } from '../navegacao/LinkInterno'
 import { NOME_PAGINA, enderecoDe } from '../navegacao/rotas'
 import '../minha-trilha.css'
+import { PainelConsultorIA } from '../consultor/PainelConsultorIA'
 
 type RotaPreviaId = Exclude<IdRota, 'suporte-ti'>
 
@@ -198,6 +199,7 @@ export function PaginaMinhaTrilha({ rota }: { rota: IdRota | null }) {
       <p className="muted">
         Seu progresso e suas indicações ficam salvos neste navegador, sem necessidade de conta.
       </p>
+      <PainelConsultorIA carreira={dadosRota.id} />
     </div>
   )
 }
