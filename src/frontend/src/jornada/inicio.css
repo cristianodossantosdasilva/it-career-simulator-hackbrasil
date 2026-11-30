@@ -1,0 +1,15 @@
+/* Inicio simplificada: acoes secundarias com cara de link, mantendo alvo de toque. */
+.inicio-cabecalho { max-width: 40rem; }
+.inicio-cabecalho .acoes-linha { align-items: center; }
+.inicio-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}

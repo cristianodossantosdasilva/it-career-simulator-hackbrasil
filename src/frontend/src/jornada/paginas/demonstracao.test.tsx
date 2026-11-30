@@ -160,7 +160,7 @@ describe('Plano de Carreira: controle do modo de demonstração', () => {
 describe('Início: Atalho_Experimentar', () => {
   it('sem cartão leva ao Diagnóstico_Rápido sem gravar cartão nem modo', () => {
     abrirApp('/')
-    const atalho = screen.getByRole('button', { name: 'Atender meu primeiro chamado' })
+    const atalho = screen.getByRole('button', { name: 'Ver uma missão agora' })
     expect(atalho).toHaveAccessibleDescription(/diagnóstico rápido, com respostas padrão/)
     fireEvent.click(atalho)
     expect(enderecoAtual()).toBe('/diagnostico?modo=rapido')
@@ -172,7 +172,7 @@ describe('Início: Atalho_Experimentar', () => {
   it('com cartão ativa o modo, abre a Mesa de Trabalho e deixa o cartão exatamente como estava', async () => {
     const chamadas = simularApi({ missao: 'pasta-rede-inacessivel' })
     abrirApp('/', { [CHAVE_CARTAO_PERFIL]: CARTAO })
-    fireEvent.click(screen.getByRole('button', { name: 'Atender meu primeiro chamado' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ver uma missão agora' }))
     expect(enderecoAtual()).toBe('/mesa-de-trabalho/pasta-rede-inacessivel')
     await screen.findByRole('navigation', { name: 'Aplicativos da Mesa de Trabalho' })
     expect(window.localStorage.getItem(CHAVE_CARTAO_PERFIL)).toBe(CARTAO)
@@ -198,7 +198,7 @@ describe('Diagnóstico_Rápido', () => {
   it('Confirmar e iniciar grava o cartão rápido, ativa o modo e termina na Mesa de Trabalho sem passar pelo portão', async () => {
     const chamadas = simularApi({ missao: 'pasta-rede-inacessivel' })
     abrirApp('/')
-    fireEvent.click(screen.getByRole('button', { name: 'Atender meu primeiro chamado' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ver uma missão agora' }))
     const enderecos: string[] = []
     for (const metodo of ['pushState', 'replaceState'] as const) {
       const original = window.history[metodo].bind(window.history)
@@ -227,7 +227,7 @@ describe('Diagnóstico_Rápido', () => {
     abrirApp('/diagnostico?modo=rapido', { [CHAVE_CARTAO_PERFIL]: CARTAO })
     expect(screen.getByText(/Você já tem cartão de perfil\. Para experimentar uma missão sem trocar o cartão/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Confirmar e iniciar' })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Atender meu primeiro chamado' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ver uma missão agora' }))
     expect(enderecoAtual()).toBe('/mesa-de-trabalho/pasta-rede-inacessivel')
     await screen.findByRole('navigation', { name: 'Aplicativos da Mesa de Trabalho' })
     expect(window.localStorage.getItem(CHAVE_CARTAO_PERFIL)).toBe(CARTAO)

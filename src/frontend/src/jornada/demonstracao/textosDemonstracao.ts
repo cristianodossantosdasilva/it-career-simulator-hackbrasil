@@ -23,7 +23,7 @@ export function textoLiberadaSoParaDemonstracao(etapaAnterior: string): string {
   return `Liberada só para demonstração. Conclua ${etapaAnterior} para liberar pelas missões.`
 }
 
-export const ROTULO_ATALHO_EXPERIMENTAR = 'Atender meu primeiro chamado'
+export const ROTULO_ATALHO_EXPERIMENTAR = 'Ver uma missão agora'
 export const APOIO_ATALHO_EXPERIMENTAR =
   'Leva ao diagnóstico rápido, com respostas padrão, e depois ao seu primeiro chamado de suporte. Não conta como missão concluída.'
 

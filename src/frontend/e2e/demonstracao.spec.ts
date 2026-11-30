@@ -88,7 +88,7 @@ test.afterEach(() => {
 test.describe('Modo de demonstração', () => {
   test('atalho sem cartão: diagnóstico rápido, Mesa de Trabalho, modo ativo e uma única sessão', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'Atender meu primeiro chamado' }).click()
+    await page.getByRole('button', { name: 'Ver uma missão agora' }).click()
     await expect(page).toHaveURL(/\/diagnostico\?modo=rapido$/)
     await expect(page.getByRole('heading', { level: 2, name: 'Diagnóstico rápido' })).toBeVisible()
     for (const pergunta of ROTEIRO_DIAGNOSTICO.perguntas) {
@@ -112,7 +112,7 @@ test.describe('Modo de demonstração', () => {
   test('atalho com cartão: Mesa de Trabalho direta, cartão intacto e voltar leva ao Início', async ({ page }) => {
     await semear(page, { [CHAVE_CARTAO_PERFIL]: CARTAO })
     await page.goto('/')
-    await page.getByRole('button', { name: 'Atender meu primeiro chamado' }).click()
+    await page.getByRole('button', { name: 'Ver uma missão agora' }).click()
     await expect(page).toHaveURL(/\/mesa-de-trabalho\/pasta-rede-inacessivel$/)
     expect(await lerChave(page, CHAVE_CARTAO_PERFIL)).toBe(CARTAO)
     expect(JSON.parse((await lerChave(page, CHAVE_MODO_DEMONSTRACAO)) ?? 'null')).toMatchObject({ ativo: true })

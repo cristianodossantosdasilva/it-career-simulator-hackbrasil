@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CARTAO_DE_TESTE, criarArmazenamentoFalso } from '../../testes/armazenamentoFalso'
 import { CHAVE_CARTAO_PERFIL, serializarCartao } from '../armazenamento/cartaoPerfil'
 import { CHAVE_MISSOES_ATIVAS, serializarMissoesAtivas } from '../armazenamento/missoesAtivas'
-import { TEXTOS_HOME } from '../catalogos/catalogoVocacional'
 import { ProvedorArmazenamentoJornada } from '../ProvedorArmazenamentoJornada'
 import { PaginaInicio } from './PaginaInicio'
 
@@ -27,33 +26,32 @@ afterEach(() => {
 })
 
 describe('Página Início', () => {
-  it('sem cartão: um único h1 Início, botão para o diagnóstico e nenhum botão para o Plano de Carreira', () => {
+  it('sem cartão: um único h1, o botão do consultor, o atalho discreto e a linha de limites', () => {
     abrir()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(screen.getByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Fazer o diagnóstico/ })).toHaveAttribute('href', '/diagnostico')
-    expect(screen.queryByRole('link', { name: /Ir para o Plano de Carreira/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Descobrir minha profissão' })).toHaveAttribute('href', '/diagnostico')
+    expect(screen.getByRole('button', { name: 'Ver uma missão agora' })).toBeInTheDocument()
+    expect(screen.getByText(/não é IA nem teste psicológico/)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Continuar minha trilha' })).not.toBeInTheDocument()
   })
 
-  it('com cartão válido: botão para o Plano de Carreira e opção de refazer o diagnóstico', () => {
+  it('com cartão válido: continuar a trilha e refazer o consultor', () => {
     abrir({ [CHAVE_CARTAO_PERFIL]: serializarCartao(CARTAO_DE_TESTE) })
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('link', { name: /Ir para o Plano de Carreira/ })).toHaveAttribute('href', '/plano-de-carreira')
-    expect(screen.getByRole('link', { name: /Refazer o diagnóstico/ })).toHaveAttribute('href', '/diagnostico')
+    expect(screen.getByRole('link', { name: 'Continuar minha trilha' })).toHaveAttribute('href', '/minha-trilha')
+    expect(screen.getByRole('link', { name: 'Refazer o consultor' })).toHaveAttribute('href', '/diagnostico')
+    expect(screen.queryByRole('link', { name: 'Descobrir minha profissão' })).not.toBeInTheDocument()
   })
 
   it('com cartão inválido no armazenamento, trata como sem cartão', () => {
     abrir({ [CHAVE_CARTAO_PERFIL]: '{"versao":2}' })
-    expect(screen.queryByRole('link', { name: /Ir para o Plano de Carreira/ })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Fazer o diagnóstico/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Descobrir minha profissão' })).toBeInTheDocument()
   })
 
-  it('mostra a demonstração, os limites do guia e o painel do Mentor Consultor', () => {
+  it('não mostra os blocos retirados nem o Mentor', () => {
     abrir()
-    expect(screen.getByRole('heading', { level: 2, name: 'Veja uma pergunta do diagnóstico' })).toBeInTheDocument()
-    for (const limite of TEXTOS_HOME.limites) expect(screen.getByText(limite)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: /Mentor, papel Consultor/ })).toBeInTheDocument()
-    expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(TEXTOS_HOME.limites.length)
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /Mentor/ })).not.toBeInTheDocument()
   })
 
   it('não grava nada ao abrir e não faz requisição', () => {
@@ -63,7 +61,7 @@ describe('Página Início', () => {
     expect(espiao).not.toHaveBeenCalled()
   })
 
-  it('mostra Continuar missão quando há missão ativa e exibe os atalhos rápidos', () => {
+  it('com cartão e atendimento em andamento mostra Continuar missão', () => {
     abrir({
       [CHAVE_CARTAO_PERFIL]: serializarCartao(CARTAO_DE_TESTE),
       [CHAVE_MISSOES_ATIVAS]: serializarMissoesAtivas({
@@ -77,8 +75,5 @@ describe('Página Início', () => {
       'href',
       '/mesa-de-trabalho/pasta-rede-inacessivel',
     )
-    expect(screen.getByRole('heading', { level: 2, name: 'Três níveis e acesso rápido' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Aprender' })).toHaveAttribute('href', '/aprender')
-    expect(screen.getByRole('link', { name: 'Praticar' })).toHaveAttribute('href', '/praticar')
   })
 })

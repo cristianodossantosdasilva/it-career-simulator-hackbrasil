@@ -66,7 +66,7 @@ A tabela completa, com comandos, eventos e critérios do Juiz 360º de cada caus
 
 ## Modo de demonstração para a banca
 
-Quem avalia não precisa fazer o Diagnóstico completo. O atalho **Experimentar**, na página Início, leva ao Diagnóstico rápido e depois à Mesa de Trabalho com a missão de demonstração (`pasta-rede-inacessivel`). O modo também pode ser ligado e desligado no Plano de Carreira.
+Quem avalia não precisa fazer o Diagnóstico completo. O link **Ver uma missão agora**, na página Início, leva ao Diagnóstico rápido e depois à Mesa de Trabalho com a missão de demonstração (`pasta-rede-inacessivel`). O modo também pode ser ligado e desligado no Plano de Carreira.
 
 O modo libera as etapas e não conta como missão concluída. Ele não cria Registro de Missão por si só, mas uma missão concluída grava Registro de Missão, com o modo ligado ou não. O modo usa uma chave própria no navegador (`itfs_modo_demonstracao`). Os dados são sintéticos e as sessões são anônimas.
 
