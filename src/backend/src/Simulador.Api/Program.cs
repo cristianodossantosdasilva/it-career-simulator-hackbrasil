@@ -110,6 +110,15 @@ builder.Services.AddRateLimiter(opt =>
             QueueLimit = 0
         });
     });
+    // O consultor com IA tem custo por chamada: limite proprio, menor, por IP.
+    opt.AddPolicy("consultor", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "local",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = builder.Configuration.GetValue("Consultor:LimitePorMinuto", 10),
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        }));
 });
 
 var app = builder.Build();
@@ -420,7 +429,7 @@ app.MapPost("/api/consultor/mensagens", async (
     if (erro is not null)
         return Results.Json(new { codigo = "validacao", mensagem = "Envie uma mensagem de 1 a 500 caracteres." }, statusCode: StatusCodes.Status400BadRequest);
     return Results.Ok(await consultor.ResponderAsync(body!, ct));
-});
+}).RequireRateLimiting("consultor");
 app.MapGet("/api/teorico/topicos", () => Results.Ok(servicoTeorico.Topicos()));
 app.MapPost("/api/teorico/provas", (Simulador.Teorico.CriarProvaRequest? body) =>
     ExecutarTeorico(() => servicoTeorico.GerarProva(body)));
