@@ -71,7 +71,8 @@ describe('Página Minha trilha', () => {
     expect(links).toHaveLength(1)
     expect(links[0]).toHaveTextContent('Experimentar a trilha de Suporte de TI')
     expect(links[0]).toHaveAttribute('href', '/minha-trilha?rota=suporte-ti')
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    // A prévia não tem botões. Os únicos botões da página são os do Consultor de Carreira.
+    expect(screen.queryAllByRole('button').filter((botao) => !botao.closest('.consultor-ia'))).toHaveLength(0)
   })
 
   it('prop rota tem prioridade sobre cartao.rotaIndicadaId', () => {
