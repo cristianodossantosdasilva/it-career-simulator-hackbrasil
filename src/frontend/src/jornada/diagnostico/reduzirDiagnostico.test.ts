@@ -14,31 +14,28 @@ const PERGUNTAS = ROTEIRO_DIAGNOSTICO.perguntas
 const TOTAL = PERGUNTAS.length
 const TODAS_AS_OPCOES = [...new Set(PERGUNTAS.flatMap((pergunta) => pergunta.opcoes.map((opcao) => opcao.id))), 'invalida']
 
+const RESPOSTAS_SUPORTE: AcaoDiagnostico[] = [
+  ...Array.from({ length: 6 }, () => ({ tipo: 'responder', opcaoId: 'suporte-ti' }) as const),
+  { tipo: 'responder', opcaoId: 'trabalhar-logo' },
+]
+
 function aplicar(acoes: readonly AcaoDiagnostico[]): EstadoDiagnostico {
   return acoes.reduce(reduzirDiagnostico, ESTADO_INICIAL_DIAGNOSTICO)
 }
 
 describe('reduzirDiagnostico', () => {
-  it('responde as três perguntas e chega à indicação, depois ao cartão', () => {
+  it('responde as sete perguntas e chega à indicação, depois ao cartão', () => {
     const indicacao = aplicar([
-      { tipo: 'responder', opcaoId: 'ajudar-pessoas' },
-      { tipo: 'responder', opcaoId: 'perguntar-o-que-aparece' },
-      { tipo: 'responder', opcaoId: 'praticar' },
+      ...RESPOSTAS_SUPORTE,
     ])
     expect(indicacao.fase).toBe('indicacao')
-    expect(respostasCompletas(indicacao)).toEqual({
-      interesse: 'ajudar-pessoas',
-      situacao: 'perguntar-o-que-aparece',
-      ritmo: 'praticar',
-    })
+    expect(respostasCompletas(indicacao)).toEqual({ 'papel-grupo': 'suporte-ti', materias: 'suporte-ti', 'tempo-livre': 'suporte-ti', elogio: 'suporte-ti', 'dia-trabalho': 'suporte-ti', incomodo: 'suporte-ti', momento: 'trabalhar-logo' })
     expect(reduzirDiagnostico(indicacao, { tipo: 'confirmar' }).fase).toBe('cartao')
   })
 
   it('voltar na indicação retorna à última pergunta e mantém as respostas', () => {
     const indicacao = aplicar([
-      { tipo: 'responder', opcaoId: 'ajudar-pessoas' },
-      { tipo: 'responder', opcaoId: 'perguntar-o-que-aparece' },
-      { tipo: 'responder', opcaoId: 'praticar' },
+      ...RESPOSTAS_SUPORTE,
     ])
     const voltou = reduzirDiagnostico(indicacao, { tipo: 'voltar' })
     expect(voltou).toMatchObject({ fase: 'perguntas', indice: TOTAL - 1 })
@@ -47,7 +44,7 @@ describe('reduzirDiagnostico', () => {
 
   it('confirmar fora da indicação e opção de outra pergunta não mudam nada', () => {
     expect(reduzirDiagnostico(ESTADO_INICIAL_DIAGNOSTICO, { tipo: 'confirmar' })).toBe(ESTADO_INICIAL_DIAGNOSTICO)
-    expect(reduzirDiagnostico(ESTADO_INICIAL_DIAGNOSTICO, { tipo: 'responder', opcaoId: 'praticar' })).toBe(
+    expect(reduzirDiagnostico(ESTADO_INICIAL_DIAGNOSTICO, { tipo: 'responder', opcaoId: 'trabalhar-logo' })).toBe(
       ESTADO_INICIAL_DIAGNOSTICO,
     )
     expect(reduzirDiagnostico(ESTADO_INICIAL_DIAGNOSTICO, { tipo: 'voltar' })).toBe(ESTADO_INICIAL_DIAGNOSTICO)

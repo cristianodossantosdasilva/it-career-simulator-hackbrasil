@@ -3,7 +3,14 @@ import { analisarObjetoJson, ehDataIso, ehObjeto, ehTexto, gravarChave, lerChave
 
 export const CHAVE_CARTAO_PERFIL = 'itfs_cartao_embarque'
 
-export type PerguntaDiagnostico = 'interesse' | 'situacao' | 'ritmo'
+export type PerguntaDiagnostico =
+  | 'papel-grupo'
+  | 'materias'
+  | 'tempo-livre'
+  | 'elogio'
+  | 'dia-trabalho'
+  | 'incomodo'
+  | 'momento'
 export type OrigemCartao = 'diagnostico' | 'diagnostico-rapido'
 
 export interface CartaoPerfil {
@@ -15,14 +22,14 @@ export interface CartaoPerfil {
   /** Rota de perfil, sempre com status disponível. */
   rotaId: IdRota
   primeiraEtapaId: string
-  respostas: Readonly<Record<PerguntaDiagnostico, string>>
+  /** Respostas do roteiro da `versaoRoteiro`. Cartões antigos (diagnostico-v1) têm outras chaves. */
+  respostas: Readonly<Record<string, string>>
   /** diagnostico-rapido: respostas padrão do Diagnóstico_Rápido. */
   origem: OrigemCartao
   /** ISO 8601. */
   emitidoEm: string
 }
 
-const PERGUNTAS: readonly PerguntaDiagnostico[] = ['interesse', 'situacao', 'ritmo']
 const ORIGENS: readonly OrigemCartao[] = ['diagnostico', 'diagnostico-rapido']
 
 function ehIdRota(valor: unknown): valor is IdRota {
@@ -39,7 +46,9 @@ export function analisarCartao(texto: string | null): CartaoPerfil | null {
   const rota = rotaPorId(rotaId)
   if (!rota || rota.status !== 'disponivel') return null
   if (!ehTexto(primeiraEtapaId) || !rota.etapas.some((etapa) => etapa.id === primeiraEtapaId)) return null
-  if (!ehObjeto(respostas) || !PERGUNTAS.every((pergunta) => ehTexto(respostas[pergunta]))) return null
+  if (!ehObjeto(respostas)) return null
+  const entradas = Object.entries(respostas)
+  if (entradas.length === 0 || !entradas.every(([, valor]) => ehTexto(valor))) return null
   if (!ORIGENS.some((item) => item === origem)) return null
   if (!ehDataIso(emitidoEm)) return null
   return {
@@ -48,11 +57,7 @@ export function analisarCartao(texto: string | null): CartaoPerfil | null {
     rotaIndicadaId,
     rotaId,
     primeiraEtapaId,
-    respostas: {
-      interesse: respostas.interesse as string,
-      situacao: respostas.situacao as string,
-      ritmo: respostas.ritmo as string,
-    },
+    respostas: Object.fromEntries(entradas) as Record<string, string>,
     origem: origem as OrigemCartao,
     emitidoEm,
   }

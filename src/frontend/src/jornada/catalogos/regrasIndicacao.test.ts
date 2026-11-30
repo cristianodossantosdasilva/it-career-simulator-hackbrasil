@@ -1,126 +1,117 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { analisarCartao, serializarCartao } from '../armazenamento/cartaoPerfil'
 import { CATALOGO_ROTAS, rotaPorId } from './catalogoRotas'
-import { ROTEIRO_DIAGNOSTICO, TEXTOS_HOME, TEXTO_PONTO_DE_PARTIDA, VERSAO_ROTEIRO } from './catalogoVocacional'
+import { DIAGNOSTICO_RAPIDO, ROTEIRO_DIAGNOSTICO, VERSAO_ROTEIRO } from './catalogoVocacional'
 import { type RespostasDiagnostico, indicarRota, montarCartaoDoDiagnostico, rotaDePerfil } from './regrasIndicacao'
 
-const [interesses, situacoes, ritmos] = ROTEIRO_DIAGNOSTICO.perguntas.map((pergunta) =>
-  pergunta.opcoes.map((opcao) => opcao.id),
-)
+const ORDEM = ['suporte-ti', 'desenvolvimento', 'dados', 'infraestrutura-nuvem'] as const
 
-/** As 32 combinações do roteiro: 4 vezes 4 vezes 2. */
-const COMBINACOES: RespostasDiagnostico[] = interesses.flatMap((interesse) =>
-  situacoes.flatMap((situacao) => ritmos.map((ritmo) => ({ interesse, situacao, ritmo }))),
-)
+/** Todas as respostas apontando para uma carreira, com o momento informado. */
+function tudo(rota: string, momento = 'conhecendo'): RespostasDiagnostico {
+  const r: Record<string, string> = { momento }
+  for (const p of ROTEIRO_DIAGNOSTICO.perguntas) if (p.id !== 'momento') r[p.id] = rota
+  return r as RespostasDiagnostico
+}
 
-const IDS_DAS_ROTAS = CATALOGO_ROTAS.map((rota) => rota.id as string)
+/** Mistura: as n primeiras perguntas para `a`, o resto para `b`. */
+function mistura(a: string, b: string, n: number): RespostasDiagnostico {
+  const r: Record<string, string> = { momento: 'trabalhar-logo' }
+  ROTEIRO_DIAGNOSTICO.perguntas.filter((p) => p.id !== 'momento').forEach((p, i) => (r[p.id] = i < n ? a : b))
+  return r as RespostasDiagnostico
+}
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe('Roteiro e catálogo vocacional', () => {
-  it('tem 3 perguntas e 32 combinações', () => {
+describe('Roteiro do consultor (v2)', () => {
+  it('tem 7 perguntas, 6 pontuam 1 ponto na ordem suporte, desenvolvimento, dados, infraestrutura', () => {
     expect(ROTEIRO_DIAGNOSTICO.versao).toBe(VERSAO_ROTEIRO)
-    expect(ROTEIRO_DIAGNOSTICO.perguntas.map((pergunta) => pergunta.id)).toEqual(['interesse', 'situacao', 'ritmo'])
-    expect(COMBINACOES).toHaveLength(32)
-  })
-
-  it('usa os identificadores fixados para as opções do atalho', () => {
-    expect(interesses).toContain('ajudar-pessoas')
-    expect(situacoes).toContain('perguntar-o-que-aparece')
-    expect(ritmos).toContain('praticar')
-  })
-
-  it('só pesa rotas que existem no catálogo e traz os limites do guia', () => {
-    for (const pergunta of ROTEIRO_DIAGNOSTICO.perguntas) {
-      for (const opcao of pergunta.opcoes) {
-        for (const rotaId of Object.keys(opcao.pesos)) expect(IDS_DAS_ROTAS).toContain(rotaId)
-      }
+    expect(VERSAO_ROTEIRO).toBe('consultor-v2')
+    expect(ROTEIRO_DIAGNOSTICO.perguntas).toHaveLength(7)
+    for (const p of ROTEIRO_DIAGNOSTICO.perguntas.slice(0, 6)) {
+      expect(p.opcoes.map((o) => o.id)).toEqual([...ORDEM])
+      p.opcoes.forEach((o, i) => expect(o.pesos).toEqual({ [ORDEM[i]]: 1 }))
     }
-    expect(TEXTOS_HOME.limites.length).toBeGreaterThanOrEqual(4)
-    expect(TEXTO_PONTO_DE_PARTIDA).toMatch(/ponto de partida/)
+    const momento = ROTEIRO_DIAGNOSTICO.perguntas[6]
+    expect(momento.id).toBe('momento')
+    expect(momento.opcoes.every((o) => Object.keys(o.pesos).length === 0)).toBe(true)
+  })
+
+  it('o diagnóstico rápido usa respostas válidas e indica Suporte de TI', () => {
+    for (const p of ROTEIRO_DIAGNOSTICO.perguntas) {
+      expect(p.opcoes.map((o) => o.id)).toContain(DIAGNOSTICO_RAPIDO.respostas[p.id])
+    }
+    expect(indicarRota(DIAGNOSTICO_RAPIDO.respostas).rotaId).toBe('suporte-ti')
   })
 })
 
-describe('Feature: jornada-de-missao, Property 4: Indicação total e determinística', () => {
-  it('devolve uma rota do catálogo, justificativa não vazia e o mesmo resultado em chamadas repetidas', () => {
-    for (const respostas of COMBINACOES) {
-      const primeira = indicarRota(respostas)
-      expect(IDS_DAS_ROTAS, JSON.stringify(respostas)).toContain(primeira.rotaId)
-      expect(primeira.justificativa.trim().length, JSON.stringify(respostas)).toBeGreaterThan(0)
-      expect(indicarRota(respostas)).toEqual(primeira)
-      expect(indicarRota({ ...respostas })).toEqual(primeira)
+describe('Cálculo da indicação', () => {
+  it('cada carreira vence quando todas as respostas apontam para ela', () => {
+    for (const rota of ORDEM) {
+      const ind = indicarRota(tudo(rota))
+      expect(ind.rotaId).toBe(rota)
+      expect(ind.pontos[rota]).toBe(6)
+      expect(ind.empate).toBe(false)
     }
   })
 
-  it('soma os pesos e desempata pela ordem do catálogo', () => {
-    expect(
-      indicarRota({ interesse: 'ajudar-pessoas', situacao: 'perguntar-o-que-aparece', ritmo: 'praticar' }).rotaId,
-    ).toBe('suporte-ti')
-    expect(
-      indicarRota({ interesse: 'construir-programas', situacao: 'automatizar-verificacao', ritmo: 'estudar' }).rotaId,
-    ).toBe('desenvolvimento')
-    expect(
-      indicarRota({ interesse: 'encontrar-padroes', situacao: 'procurar-registros', ritmo: 'estudar' }).rotaId,
-    ).toBe('dados')
-    expect(
-      indicarRota({ interesse: 'manter-servidores-redes', situacao: 'procurar-registros', ritmo: 'praticar' }).rotaId,
-    ).toBe('infraestrutura-nuvem')
-    // Empate de 2 a 2 entre Suporte de TI e Desenvolvimento: vence a rota que vem primeiro no catálogo.
-    expect(
-      indicarRota({ interesse: 'ajudar-pessoas', situacao: 'automatizar-verificacao', ritmo: 'praticar' }).rotaId,
-    ).toBe('suporte-ti')
+  it('cita até três respostas da própria pessoa e mostra a segunda carreira mais próxima', () => {
+    const ind = indicarRota(mistura('dados', 'suporte-ti', 4))
+    expect(ind.rotaId).toBe('dados')
+    expect(ind.segundaId).toBe('suporte-ti')
+    expect(ind.justificativa).toMatch(/^Seu perfil combina com Dados e análise, porque você escolheu /)
+    expect(ind.justificativa).toContain('Pesquiso, organizo as fontes e monto as tabelas')
+    expect((ind.justificativa.match(/"/g) ?? []).length).toBe(6)
   })
 
-  it('cita as respostas que pesaram e o ritmo, e não quebra com identificador desconhecido', () => {
-    const indicacao = indicarRota({
-      interesse: 'ajudar-pessoas',
-      situacao: 'perguntar-o-que-aparece',
-      ritmo: 'estudar',
-    })
-    expect(indicacao.ritmo).toBe('estudar')
-    expect(indicacao.justificativa).toContain('Ajudar pessoas com tecnologia')
-    expect(indicacao.justificativa).toContain('Pergunto o que aparece na tela e desde quando')
-    expect(indicarRota({ interesse: '???', situacao: '', ritmo: 'x' })).toMatchObject({
-      rotaId: 'suporte-ti',
-      ritmo: 'praticar',
-    })
+  it('no empate, a carreira disponível vem primeiro e a outra aparece como empate', () => {
+    const ind = indicarRota(mistura('desenvolvimento', 'suporte-ti', 3))
+    expect(ind.rotaId).toBe('suporte-ti')
+    expect(ind.segundaId).toBe('desenvolvimento')
+    expect(ind.empate).toBe(true)
+  })
+
+  it('empate entre carreiras em construção segue a ordem do catálogo', () => {
+    const ind = indicarRota(mistura('infraestrutura-nuvem', 'dados', 3))
+    const ordem = CATALOGO_ROTAS.map((r) => r.id).filter((id) => id === 'dados' || id === 'infraestrutura-nuvem')
+    expect([ind.rotaId, ind.segundaId]).toEqual(ordem)
+    expect(ind.empate).toBe(true)
+  })
+
+  it('guarda o momento e ignora identificador desconhecido sem quebrar', () => {
+    expect(indicarRota(tudo('dados', 'estudar-mais')).momento).toBe('estudar-mais')
+    const ind = indicarRota({ ...tudo('xx'), materias: 'dados' } as RespostasDiagnostico)
+    expect(ind.rotaId).toBe('dados')
   })
 
   it('não chama fetch', () => {
     const espiao = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('sem rede'))
-    for (const respostas of COMBINACOES) indicarRota(respostas)
+    for (const rota of ORDEM) indicarRota(tudo(rota))
     expect(espiao).not.toHaveBeenCalled()
+    espiao.mockRestore()
   })
 })
 
-describe('Feature: jornada-de-missao, Property 5: Cartão emitido sempre inicia em rota disponível', () => {
-  it('em todas as combinações, o cartão tem rota disponível, rota indicada e origem diagnostico', () => {
-    for (const respostas of COMBINACOES) {
-      const cartao = montarCartaoDoDiagnostico(respostas, '2026-11-20T12:00:00.000Z')
-      const indicada = indicarRota(respostas).rotaId
-      expect(cartao.rotaIndicadaId, JSON.stringify(respostas)).toBe(indicada)
-      expect(rotaPorId(cartao.rotaId)?.status, JSON.stringify(respostas)).toBe('disponivel')
-      expect(cartao.origem).toBe('diagnostico')
-      expect(cartao.versaoRoteiro).toBe(VERSAO_ROTEIRO)
-      expect(cartao.respostas).toEqual(respostas)
-      expect(cartao.primeiraEtapaId).toBe(rotaPorId(cartao.rotaId)?.etapas[0]?.id)
-      // O que é emitido precisa ser lido de volta pelo armazenamento.
+describe('Cartão emitido sempre inicia em rota disponível', () => {
+  it('carreira em construção fica como indicada, e o cartão começa em Suporte de TI', () => {
+    for (const rota of CATALOGO_ROTAS) {
+      expect(rotaDePerfil(rota.id)).toBe(rota.status === 'disponivel' ? rota.id : 'suporte-ti')
+      const cartao = montarCartaoDoDiagnostico(tudo(rota.id), '2026-11-30T12:00:00.000Z')
+      expect(cartao.rotaIndicadaId).toBe(rota.id)
+      expect(rotaPorId(cartao.rotaId)?.status).toBe('disponivel')
+      expect(cartao.versaoRoteiro).toBe('consultor-v2')
       expect(analisarCartao(serializarCartao(cartao))).toEqual(cartao)
     }
   })
 
-  it('rota indicada disponível inicia nela; indisponível inicia em suporte-ti', () => {
-    for (const rota of CATALOGO_ROTAS) {
-      expect(rotaDePerfil(rota.id)).toBe(rota.status === 'disponivel' ? rota.id : 'suporte-ti')
+  it('continua lendo cartões antigos (diagnostico-v1)', () => {
+    const antigo = {
+      versao: 1,
+      versaoRoteiro: 'diagnostico-v1',
+      rotaIndicadaId: 'dados',
+      rotaId: 'suporte-ti',
+      primeiraEtapaId: 'help-desk-n1',
+      respostas: { interesse: 'encontrar-padroes', situacao: 'procurar-registros', ritmo: 'estudar' },
+      origem: 'diagnostico',
+      emitidoEm: '2026-11-20T12:00:00.000Z',
     }
-    const cartao = montarCartaoDoDiagnostico(
-      { interesse: 'construir-programas', situacao: 'automatizar-verificacao', ritmo: 'praticar' },
-      '2026-11-20T12:00:00.000Z',
-    )
-    expect(cartao.rotaIndicadaId).toBe('desenvolvimento')
-    expect(cartao.rotaId).toBe('suporte-ti')
-    expect(cartao.primeiraEtapaId).toBe('help-desk-n1')
+    expect(analisarCartao(JSON.stringify(antigo))).toEqual(antigo)
   })
 })

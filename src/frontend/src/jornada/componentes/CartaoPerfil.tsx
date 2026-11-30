@@ -48,7 +48,7 @@ export function CartaoPerfil({ cartao, children }: PropsCartaoPerfil) {
           <dt>Origem</dt>
           <dd>{ORIGENS[cartao.origem]}</dd>
         </div>
-        {ROTEIRO_DIAGNOSTICO.perguntas.map((pergunta) => {
+        {cartao.versaoRoteiro === ROTEIRO_DIAGNOSTICO.versao && ROTEIRO_DIAGNOSTICO.perguntas.map((pergunta) => {
           const resposta = cartao.respostas[pergunta.id]
           return (
             <div key={pergunta.id}>

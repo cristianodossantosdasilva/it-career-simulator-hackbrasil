@@ -199,9 +199,17 @@ test.describe('Fluxo completo com o servidor local', () => {
     await page.goto('/diagnostico')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Diagnóstico')
 
-    await ativarPorTeclado(page, page.getByRole('button', { name: 'Ajudar pessoas com tecnologia' }))
-    await ativarPorTeclado(page, page.getByRole('button', { name: 'Pergunto o que aparece na tela e desde quando' }))
-    await ativarPorTeclado(page, page.getByRole('button', { name: 'Indo direto para o chamado' }))
+    for (const rotulo of [
+      'Explico para quem ficou com dúvida',
+      'Português, redação e as de conversa e debate',
+      'Ajudar família e amigos com celular, apps e contas',
+      '"Obrigado pela paciência, você me salvou."',
+      'Falando com muita gente, cada hora um problema diferente',
+      'Passar o dia sozinho, sem falar com ninguém',
+      'Quero começar a trabalhar logo',
+    ]) {
+      await ativarPorTeclado(page, page.getByRole('button', { name: rotulo, exact: true }))
+    }
     await ativarPorTeclado(page, page.getByRole('button', { name: 'Ver minha trilha' }))
     await expect(page).toHaveURL(/\/minha-trilha$/)
     // O cartão fica guardado no navegador: o Plano de Carreira abre sem repetir o consultor.

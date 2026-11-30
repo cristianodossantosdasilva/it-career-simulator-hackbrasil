@@ -48,8 +48,8 @@ export function reduzirDiagnostico(estado: EstadoDiagnostico, acao: AcaoDiagnost
 
 /** Respostas completas, ou nulo enquanto falta alguma. */
 export function respostasCompletas(estado: EstadoDiagnostico): Record<PerguntaDiagnostico, string> | null {
-  const { interesse, situacao, ritmo } = estado.respostas
-  return interesse !== undefined && situacao !== undefined && ritmo !== undefined
-    ? { interesse, situacao, ritmo }
+  const respostas = estado.respostas
+  return ROTEIRO_DIAGNOSTICO.perguntas.every((pergunta) => respostas[pergunta.id] !== undefined)
+    ? (respostas as Record<PerguntaDiagnostico, string>)
     : null
 }

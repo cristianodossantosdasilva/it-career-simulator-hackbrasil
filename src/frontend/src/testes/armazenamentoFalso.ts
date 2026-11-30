@@ -43,11 +43,11 @@ export function criarArmazenamentoFalso(
 
 export const CARTAO_DE_TESTE: CartaoPerfil = {
   versao: 1,
-  versaoRoteiro: 'diagnostico-v1',
+  versaoRoteiro: 'consultor-v2',
   rotaIndicadaId: 'suporte-ti',
   rotaId: 'suporte-ti',
   primeiraEtapaId: 'help-desk-n1',
-  respostas: { interesse: 'ajudar-pessoas', situacao: 'comecando', ritmo: 'praticar' },
+  respostas: { 'papel-grupo': 'suporte-ti', materias: 'suporte-ti', 'tempo-livre': 'suporte-ti', elogio: 'suporte-ti', 'dia-trabalho': 'suporte-ti', incomodo: 'suporte-ti', momento: 'trabalhar-logo' },
   origem: 'diagnostico',
   emitidoEm: '2026-11-20T12:00:00.000Z',
 }
