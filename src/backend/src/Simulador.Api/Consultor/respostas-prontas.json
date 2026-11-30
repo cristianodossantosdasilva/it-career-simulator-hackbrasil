@@ -1,0 +1,22 @@
+[
+  {
+    "gatilhos": ["programar", "programacao", "codigo", "desenvolvimento"],
+    "texto": "Para começar em Suporte de TI você não precisa saber programar. O que ajuda é gostar de resolver problemas e de explicar com calma. Desenvolvimento de software é uma das carreiras que chegam em breve ao simulador."
+  },
+  {
+    "gatilhos": ["suporte", "o que faz", "profissional", "chamado"],
+    "texto": "Quem trabalha com Suporte de TI atende pessoas que têm um problema com computador, rede ou acesso, descobre a causa e registra o que foi feito. No simulador você pratica essa rotina em chamados fictícios."
+  },
+  {
+    "gatilhos": ["comecar", "comeco", "iniciar", "por onde"],
+    "texto": "Um bom começo é abrir a sua trilha de Suporte de TI: aprenda os conceitos, faça os simulados e depois pratique no laboratório. Vá no seu ritmo."
+  },
+  {
+    "gatilhos": ["outras carreiras", "quando", "em breve", "infraestrutura", "dados", "nuvem"],
+    "texto": "Infraestrutura e nuvem, Desenvolvimento de software e Dados e análise estão em implementação e chegam em breve. Enquanto isso, a rotina de Suporte de TI tem muito em comum com elas."
+  },
+  {
+    "gatilhos": [],
+    "texto": "Posso falar sobre as carreiras do IT Career Simulator. Hoje a trilha completa é a de Suporte de TI, e as outras chegam em breve. Que tal perguntar o que faz um profissional de Suporte de TI ou por onde começar?"
+  }
+]

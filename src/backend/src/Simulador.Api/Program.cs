@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
+using Simulador.Api.Consultor;
 using Simulador.Avaliacao;
 using Simulador.Cenarios;
 using Simulador.Dialogo;
@@ -69,6 +70,8 @@ else
     throw new InvalidOperationException($"EventStore:Provedor '{provedor}' invalido. Use 'InMemory' ou 'Postgres'.");
 }
 
+builder.Services.AddHttpClient(ConsultorServico.NomeHttpClient);
+builder.Services.AddSingleton<ConsultorServico>();
 builder.Services.AddSingleton<ICatalogoCenarios, CatalogoCenarios>();
 builder.Services.AddSingleton<IClienteDialogo>(sp =>
 {
@@ -406,6 +409,18 @@ static IResult ExecutarTeorico<T>(Func<T> acao)
     }
 }
 
+app.MapPost("/api/consultor/mensagens", async (
+    ConsultorRequisicao? body,
+    ConsultorServico consultor,
+    CancellationToken ct) =>
+{
+    var erro = ConsultorServico.Validar(body);
+    if (erro == "limite_conversa")
+        return Results.Json(new { codigo = "limite_conversa", mensagem = "Esta conversa chegou ao limite de 20 mensagens. Recarregue a página para começar outra." }, statusCode: StatusCodes.Status400BadRequest);
+    if (erro is not null)
+        return Results.Json(new { codigo = "validacao", mensagem = "Envie uma mensagem de 1 a 500 caracteres." }, statusCode: StatusCodes.Status400BadRequest);
+    return Results.Ok(await consultor.ResponderAsync(body!, ct));
+});
 app.MapGet("/api/teorico/topicos", () => Results.Ok(servicoTeorico.Topicos()));
 app.MapPost("/api/teorico/provas", (Simulador.Teorico.CriarProvaRequest? body) =>
     ExecutarTeorico(() => servicoTeorico.GerarProva(body)));

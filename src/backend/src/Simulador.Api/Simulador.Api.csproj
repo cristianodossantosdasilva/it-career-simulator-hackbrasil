@@ -12,6 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Consultor\base-conhecimento.md" LogicalName="Consultor.base-conhecimento.md" />
+    <EmbeddedResource Include="Consultor\respostas-prontas.json" LogicalName="Consultor.respostas-prontas.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Simulador.Itsm\Simulador.Itsm.csproj" />
     <ProjectReference Include="..\Simulador.Dominio\Simulador.Dominio.csproj" />
     <ProjectReference Include="..\Simulador.Cenarios\Simulador.Cenarios.csproj" />
