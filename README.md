@@ -36,7 +36,8 @@ O Mentor orienta, não altera estado e não avalia. A avaliação técnica vem d
 
 | Rota | Página | Função |
 | --- | --- | --- |
-| `/` | Início | Apresenta a proposta e o atalho para experimentar. |
+| `/` | Início | Apresenta a proposta, leva ao consultor e tem o atalho Ver uma missão agora. |
+| `/minha-trilha` | Minha trilha | Três passos (Aprender, Simulados, Lab). As rotas sem missões aparecem como prévia em construção. |
 | `/diagnostico` | Diagnóstico | Consultoria vocacional: respostas curtas e indicação de rota. |
 | `/plano-de-carreira` | Plano de Carreira | Rota indicada, etapas e modo de demonstração. |
 | `/mesa-de-trabalho/:missao` | Mesa de Trabalho | Atendimento da missão, com ITSM, Chat, SimuDesk e Intranet. |
