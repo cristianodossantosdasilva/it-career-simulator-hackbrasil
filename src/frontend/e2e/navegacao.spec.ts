@@ -5,7 +5,7 @@ import { CARTAO_DE_TESTE } from '../src/testes/armazenamentoFalso'
 const CHAVE_MISSOES_ATIVAS = 'itfs_missoes_ativas'
 const MISSAO_LIBERADA_SEM_REGISTROS = 'reset-senha-desbloqueio'
 
-/** Semeia o Cartão_de_Embarque antes de cada carga da página, sem sobrescrever o que a aplicação gravou. */
+/** Semeia o Cartão_de_Perfil antes de cada carga da página, sem sobrescrever o que a aplicação gravou. */
 async function semearCartao(page: Page) {
   const entrada = { chave: CHAVE_CARTAO_PERFIL, texto: serializarCartao(CARTAO_DE_TESTE) }
   await page.addInitScript(({ chave, texto }) => {
@@ -48,14 +48,6 @@ async function focarPorTeclado(page: Page, alvo: Locator) {
     await page.keyboard.press(noMesmoGrupo ? 'ArrowDown' : 'Tab')
   }
   throw new Error('O teclado não alcançou o controle em 120 passos')
-}
-
-async function escolherPorTeclado(page: Page, rotulo: string) {
-  const radio = page.getByRole('radio', { name: rotulo })
-  await focarPorTeclado(page, radio)
-  // O Tab só leva o foco ao grupo. A barra de espaço marca a opção que tem o foco.
-  if (!(await radio.isChecked())) await page.keyboard.press('Space')
-  await expect(radio).toBeChecked()
 }
 
 async function ativarPorTeclado(page: Page, alvo: Locator) {
@@ -207,14 +199,13 @@ test.describe('Fluxo completo com o servidor local', () => {
     await page.goto('/diagnostico')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Diagnóstico')
 
-    await escolherPorTeclado(page, 'Ajudar pessoas com tecnologia')
-    await ativarPorTeclado(page, page.getByRole('button', { name: 'Continuar' }))
-    await escolherPorTeclado(page, 'Pergunto o que aparece na tela e desde quando')
-    await ativarPorTeclado(page, page.getByRole('button', { name: 'Continuar' }))
-    await escolherPorTeclado(page, 'Indo direto para o chamado')
-    await ativarPorTeclado(page, page.getByRole('button', { name: 'Ver indicação' }))
-    await ativarPorTeclado(page, page.getByRole('button', { name: /Confirmar e gerar o cartão de perfil/ }))
-    await ativarPorTeclado(page, page.getByRole('link', { name: /Ir para o Plano de Carreira/ }))
+    await ativarPorTeclado(page, page.getByRole('button', { name: 'Ajudar pessoas com tecnologia' }))
+    await ativarPorTeclado(page, page.getByRole('button', { name: 'Pergunto o que aparece na tela e desde quando' }))
+    await ativarPorTeclado(page, page.getByRole('button', { name: 'Indo direto para o chamado' }))
+    await ativarPorTeclado(page, page.getByRole('button', { name: 'Ver minha trilha' }))
+    await expect(page).toHaveURL(/\/minha-trilha$/)
+    // O cartão fica guardado no navegador: o Plano de Carreira abre sem repetir o consultor.
+    await page.goto('/plano-de-carreira')
     await expect(page).toHaveURL(/\/plano-de-carreira$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plano de Carreira')
     expect(criacoes()).toBe(0)

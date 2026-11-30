@@ -1,0 +1,22 @@
+/* Consultor vocacional (/diagnostico). Somente tokens de index.css. */
+.consultor-conversa { display: flex; flex-direction: column; gap: var(--space-4); max-width: var(--measure); }
+.consultor-progresso { margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); }
+.consultor-fala { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-5); background: var(--bg-surface); border: 1px solid var(--border-strong); border-left: 4px solid var(--accent-primary); border-radius: var(--radius-lg); }
+.consultor-autor { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--text-secondary); }
+.consultor-pergunta { margin: 0; font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); color: var(--text-primary); line-height: var(--line-height-read); }
+.consultor-pergunta:focus { outline: none; }
+.consultor-respostas { display: flex; flex-direction: column; gap: var(--space-2); }
+.consultor-resposta { display: flex; align-items: center; min-height: var(--touch-target); padding: var(--space-2) var(--space-4); text-align: left; font: inherit; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border-control); border-radius: var(--radius-md); cursor: pointer; transition: border-color var(--duration-fast) var(--easing-standard); }
+.consultor-resposta:hover { background: var(--bg-hover); border-color: var(--accent-primary); }
+.consultor-resposta[aria-pressed='true'] { background: var(--accent-surface); border-color: var(--accent-primary); font-weight: var(--font-weight-semibold); }
+.consultor-resposta:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+.consultor-resultado { display: flex; flex-direction: column; gap: var(--space-3); max-width: var(--measure); padding: var(--space-5); background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); }
+.consultor-resultado h2 { margin: 0; font-size: var(--font-size-xl); color: var(--text-primary); }
+.consultor-resultado h2:focus { outline: none; }
+.consultor-outras { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--border-subtle); }
+.consultor-outras-titulo { margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); }
+.consultor-outras-lista { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (max-width: 767px) {
+  .consultor-fala, .consultor-resultado { padding: var(--space-4); }
+  .consultor-outras-lista .btn { flex: 1 1 100%; }
+}
