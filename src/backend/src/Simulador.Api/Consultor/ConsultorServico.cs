@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Net.Http.Headers;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
@@ -12,7 +11,8 @@ public sealed record ConsultorRequisicao(IReadOnlyList<ConsultorTurno>? Historic
 public sealed record ConsultorResposta(string Texto, string Origem);
 
 /// <summary>
-/// Consultor de Carreira. A chave da OpenAI vive só no servidor (Consultor__OpenAiApiKey). Sem chave, erro,
+/// Consultor de Carreira com Azure OpenAI. Endpoint, implantação e chave vivem só no servidor
+/// (Consultor__AzureEndpoint, Consultor__AzureDeployment, Consultor__AzureApiKey). Sem chave, erro,
 /// tempo esgotado ou resposta vazia, devolve o texto pronto mais próximo. Nunca registra a chave nem o corpo.
 /// </summary>
 public sealed class ConsultorServico
@@ -21,8 +21,8 @@ public sealed class ConsultorServico
     public const int MaxMensagem = 500;
     public const int MaxHistorico = 19;
     private const int MaxTextoHistorico = 1000;
-    private const string UrlOpenAi = "https://api.openai.com/v1/chat/completions";
-    private const string ModeloPadrao = "gpt-4o-mini";
+    private const string VersaoApiAzure = "2025-04-01-preview";
+    private const string ImplantacaoPadrao = "gpt-5-mini-dev";
     private static readonly string[] CarreirasConhecidas = ["suporte-ti", "infraestrutura-nuvem", "desenvolvimento", "dados"];
 
     private const string InstrucoesDoAgente = """
@@ -73,16 +73,17 @@ public sealed class ConsultorServico
     public async Task<ConsultorResposta> ResponderAsync(ConsultorRequisicao req, CancellationToken ct)
     {
         var mensagem = req.Mensagem!.Trim();
-        var chave = _config["Consultor:OpenAiApiKey"];
-        if (!string.IsNullOrWhiteSpace(chave))
+        var chave = _config["Consultor:AzureApiKey"];
+        var endpoint = _config["Consultor:AzureEndpoint"];
+        if (!string.IsNullOrWhiteSpace(chave) && Uri.TryCreate(endpoint?.Trim(), UriKind.Absolute, out var baseUri) && baseUri.Scheme == Uri.UriSchemeHttps)
         {
-            var texto = await TentarOpenAiAsync(chave.Trim(), req, mensagem, ct);
+            var texto = await TentarOpenAiAsync(chave.Trim(), baseUri, req, mensagem, ct);
             if (!string.IsNullOrWhiteSpace(texto)) return new ConsultorResposta(texto, "ia");
         }
         return new ConsultorResposta(EscolherPronta(mensagem), "pronta");
     }
 
-    private async Task<string?> TentarOpenAiAsync(string chave, ConsultorRequisicao req, string mensagem, CancellationToken ct)
+    private async Task<string?> TentarOpenAiAsync(string chave, Uri baseUri, ConsultorRequisicao req, string mensagem, CancellationToken ct)
     {
         var segundos = _config.GetValue("Consultor:TimeoutSegundos", 12);
         if (segundos <= 0) segundos = 12;
@@ -90,23 +91,26 @@ public sealed class ConsultorServico
         limite.CancelAfter(TimeSpan.FromSeconds(segundos));
         try
         {
+            var implantacao = _config["Consultor:AzureDeployment"]?.Trim();
+            if (string.IsNullOrEmpty(implantacao)) implantacao = ImplantacaoPadrao;
+            var url = new Uri(baseUri, $"openai/deployments/{Uri.EscapeDataString(implantacao)}/chat/completions?api-version={VersaoApiAzure}");
+            // gpt-5-mini é modelo de raciocínio: sem temperature, com max_completion_tokens e esforço mínimo.
             var corpo = JsonSerializer.Serialize(new
             {
-                model = string.IsNullOrWhiteSpace(_config["Consultor:Modelo"]) ? ModeloPadrao : _config["Consultor:Modelo"]!.Trim(),
                 messages = MontarMensagens(req, mensagem),
-                max_tokens = 350,
-                temperature = 0.4
+                max_completion_tokens = 1200,
+                reasoning_effort = "minimal"
             });
-            using var pedido = new HttpRequestMessage(HttpMethod.Post, UrlOpenAi)
+            using var pedido = new HttpRequestMessage(HttpMethod.Post, url)
             {
                 Content = new StringContent(corpo, Encoding.UTF8, "application/json")
             };
-            pedido.Headers.Authorization = new AuthenticationHeaderValue("Bearer", chave);
+            pedido.Headers.Add("api-key", chave);
             using var cliente = _fabrica.CreateClient(NomeHttpClient);
             using var resposta = await cliente.SendAsync(pedido, limite.Token);
             if (!resposta.IsSuccessStatusCode)
             {
-                _log.LogWarning("Consultor: a OpenAI respondeu {Status}. Usando texto pronto.", (int)resposta.StatusCode);
+                _log.LogWarning("Consultor: o Azure OpenAI respondeu {Status}. Usando texto pronto.", (int)resposta.StatusCode);
                 return null;
             }
             await using var fluxo = await resposta.Content.ReadAsStreamAsync(limite.Token);
@@ -122,7 +126,7 @@ public sealed class ConsultorServico
         catch (Exception ex) when (ex is HttpRequestException or JsonException or KeyNotFoundException or InvalidOperationException or IndexOutOfRangeException)
         {
             // Só o tipo do erro: a mensagem poderia ecoar parte do pedido.
-            _log.LogWarning("Consultor: falha ao consultar a OpenAI ({Tipo}). Usando texto pronto.", ex.GetType().Name);
+            _log.LogWarning("Consultor: falha ao consultar o Azure OpenAI ({Tipo}). Usando texto pronto.", ex.GetType().Name);
             return null;
         }
     }

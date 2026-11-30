@@ -30,7 +30,11 @@ public class ConsultorApiTests
     {
         fabrica = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
         {
-            if (chave is not null) b.UseSetting("Consultor:OpenAiApiKey", chave);
+            if (chave is not null)
+            {
+                b.UseSetting("Consultor:AzureApiKey", chave);
+                b.UseSetting("Consultor:AzureEndpoint", "https://recurso-falso.cognitiveservices.azure.com/");
+            }
             b.UseSetting("Consultor:TimeoutSegundos", "1");
             if (manipulador is not null)
                 b.ConfigureServices(s => s.AddHttpClient(ConsultorServico.NomeHttpClient).ConfigurePrimaryHttpMessageHandler(() => manipulador));
@@ -196,8 +200,10 @@ public class ConsultorApiTests
     {
         var manipulador = new ManipuladorFalso((req, _) =>
         {
-            Assert.Equal("Bearer", req.Headers.Authorization?.Scheme);
-            Assert.Equal(ChaveFalsa, req.Headers.Authorization?.Parameter);
+            Assert.Equal(ChaveFalsa, req.Headers.GetValues("api-key").Single());
+            Assert.Null(req.Headers.Authorization);
+            Assert.Equal("/openai/deployments/gpt-5-mini-dev/chat/completions", req.RequestUri!.AbsolutePath);
+            Assert.Contains("api-version=", req.RequestUri.Query);
             return Task.FromResult(RespostaOpenAi("Suporte de TI é a porta de entrada da área."));
         });
         using var cliente = Criar(out var fabrica, ChaveFalsa, manipulador);
@@ -209,7 +215,7 @@ public class ConsultorApiTests
         Assert.DoesNotContain(ChaveFalsa, corpo);
 
         var enviado = JsonDocument.Parse(manipulador.UltimoCorpo!).RootElement;
-        Assert.Equal("gpt-4o-mini", enviado.GetProperty("model").GetString());
+        Assert.Equal("minimal", enviado.GetProperty("reasoning_effort").GetString());
         var mensagens = enviado.GetProperty("messages");
         Assert.Equal(4, mensagens.GetArrayLength());
         Assert.Equal("system", mensagens[0].GetProperty("role").GetString());
