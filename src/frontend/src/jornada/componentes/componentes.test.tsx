@@ -87,7 +87,7 @@ describe('SecaoPortfolioAnalista e CartaoPerfil', () => {
     render(<CartaoPerfil cartao={CARTAO_DE_TESTE}>{<a href="/plano-de-carreira">Plano</a>}</CartaoPerfil>)
     expect(screen.getByText('Suporte de TI')).toBeInTheDocument()
     expect(screen.getByText('Help Desk N1')).toBeInTheDocument()
-    expect(screen.getByText('Ajudar pessoas com tecnologia')).toBeInTheDocument()
+    expect(screen.getByText('Explico para quem ficou com dúvida')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Plano' })).toBeInTheDocument()
   })
 })

@@ -7,7 +7,8 @@ import { LinkInterno } from '../navegacao/LinkInterno'
 import { NOME_PAGINA, enderecoDe } from '../navegacao/rotas'
 import '../inicio.css'
 
-const TEXTO_LIMITES_CURTO = 'A indicação usa regras fixas: não é IA nem teste psicológico. Empresa e dados são fictícios.'
+const TEXTO_LIMITES_CURTO =
+  'A indicação é uma orientação, não um teste psicológico. A decisão é sua. Empresa e dados são fictícios.'
 
 /** Página Início: um caminho só (descobrir, receber a trilha, experimentar) e o atalho discreto da missão. */
 export function PaginaInicio() {

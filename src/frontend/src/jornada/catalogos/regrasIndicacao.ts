@@ -1,56 +1,61 @@
 import type { CartaoPerfil, PerguntaDiagnostico } from '../armazenamento/cartaoPerfil'
 import { CATALOGO_ROTAS, type IdRota, rotaPorId } from './catalogoRotas'
-import {
-  JUSTIFICATIVAS,
-  ROTEIRO_DIAGNOSTICO,
-  TEXTOS_RITMO,
-  VERSAO_ROTEIRO,
-} from './catalogoVocacional'
+import { JUSTIFICATIVAS, ROTEIRO_DIAGNOSTICO, VERSAO_ROTEIRO } from './catalogoVocacional'
 
 export type RespostasDiagnostico = Readonly<Record<PerguntaDiagnostico, string>>
 
 export interface Indicacao {
   rotaId: IdRota
+  /** A segunda carreira mais próxima. */
+  segundaId: IdRota
+  /** A segunda teve a mesma pontuação da primeira. */
+  empate: boolean
+  pontos: Readonly<Record<IdRota, number>>
+  /** "Seu perfil combina com X, porque você ...", citando até três respostas da própria pessoa. */
   justificativa: string
-  ritmo: 'estudar' | 'praticar'
+  momento: string
 }
 
 /** Rota que sempre existe e está disponível: o destino de quem recebe uma indicação ainda indisponível. */
 export const ROTA_PADRAO_DE_PERFIL: IdRota = 'suporte-ti'
 
-function opcaoEscolhida(pergunta: PerguntaDiagnostico, opcaoId: string) {
+function opcaoEscolhida(pergunta: PerguntaDiagnostico, opcaoId: string | undefined) {
   const alvo = ROTEIRO_DIAGNOSTICO.perguntas.find((item) => item.id === pergunta)
   return alvo?.opcoes.find((opcao) => opcao.id === opcaoId) ?? null
 }
 
+const disponivel = (id: IdRota) => rotaPorId(id)?.status === 'disponivel'
+
+function frase(itens: readonly string[]): string {
+  if (itens.length <= 1) return itens.join('')
+  return `${itens.slice(0, -1).join(', ')} e ${itens[itens.length - 1]}`
+}
+
 /**
- * Soma os pesos. Maior soma vence; empate pela ordem de CATALOGO_ROTAS (Suporte de TI primeiro).
- * Pura e total: sem rede, sem IA e sem aleatoriedade. Identificador de resposta desconhecido não soma.
+ * Soma 1 ponto por resposta. Ordena pela soma; no empate, a carreira disponível vem primeiro e depois a
+ * ordem de CATALOGO_ROTAS. Pura e total: sem rede e sem aleatoriedade. Resposta desconhecida não soma.
  */
 export function indicarRota(respostas: RespostasDiagnostico): Indicacao {
-  const opcoes = (['interesse', 'situacao', 'ritmo'] as const).map((pergunta) => ({
-    pergunta,
-    opcao: opcaoEscolhida(pergunta, respostas[pergunta]),
-  }))
-  const pontosDe = (rotaId: IdRota) => opcoes.reduce((soma, { opcao }) => soma + (opcao?.pesos[rotaId] ?? 0), 0)
-  let vencedora = CATALOGO_ROTAS[0].id as IdRota
-  let maiorSoma = pontosDe(vencedora)
-  for (const rota of CATALOGO_ROTAS) {
-    const soma = pontosDe(rota.id)
-    if (soma > maiorSoma) {
-      vencedora = rota.id
-      maiorSoma = soma
-    }
-  }
-  const ritmo = respostas.ritmo === 'estudar' ? 'estudar' : 'praticar'
-  const pesaram = opcoes
-    .filter(({ opcao }) => (opcao?.pesos[vencedora] ?? 0) > 0)
-    .map(({ opcao }) => `"${opcao?.rotulo}"`)
-  const trechoRespostas = pesaram.length > 0 ? ` Pesaram na indicação: ${pesaram.join(' e ')}.` : ''
+  const escolhas = ROTEIRO_DIAGNOSTICO.perguntas.map((pergunta) => opcaoEscolhida(pergunta.id, respostas[pergunta.id]))
+  const pontosDe = (rotaId: IdRota) => escolhas.reduce((soma, opcao) => soma + (opcao?.pesos[rotaId] ?? 0), 0)
+  const ordem = CATALOGO_ROTAS.map((rota, indice) => ({ id: rota.id as IdRota, indice, pontos: pontosDe(rota.id) }))
+  ordem.sort(
+    (a, b) => b.pontos - a.pontos || Number(disponivel(b.id)) - Number(disponivel(a.id)) || a.indice - b.indice,
+  )
+  const [primeira, segunda] = ordem
+  const citadas = escolhas
+    .filter((opcao) => (opcao?.pesos[primeira.id] ?? 0) > 0)
+    .slice(0, 3)
+    .map((opcao) => `"${opcao?.rotulo.replace(/^"|"$/g, '')}"`)
+  const nome = rotaPorId(primeira.id)?.nome ?? primeira.id
+  const porque = citadas.length > 0 ? `, porque você escolheu ${frase(citadas)}` : ''
   return {
-    rotaId: vencedora,
-    justificativa: `${JUSTIFICATIVAS[vencedora]}${trechoRespostas} ${TEXTOS_RITMO[ritmo]}`,
-    ritmo,
+    rotaId: primeira.id,
+    segundaId: segunda.id,
+    empate: segunda.pontos === primeira.pontos,
+    pontos: Object.fromEntries(ordem.map((item) => [item.id, item.pontos])) as Record<IdRota, number>,
+    justificativa: `Seu perfil combina com ${nome}${porque}. ${JUSTIFICATIVAS[primeira.id]}`,
+    momento: respostas.momento ?? 'conhecendo',
   }
 }
 
@@ -60,7 +65,7 @@ export function rotaDePerfil(indicada: IdRota): IdRota {
 }
 
 /**
- * Cartão_de_Perfil do Diagnóstico comum, montado depois da confirmação. `emitidoEm` é ISO 8601.
+ * Cartão_de_Perfil do consultor, montado quando a pessoa abre a trilha. `emitidoEm` é ISO 8601.
  * A rota de perfil sempre está disponível e a primeira etapa é a primeira da rota.
  */
 export function montarCartaoDoDiagnostico(respostas: RespostasDiagnostico, emitidoEm: string): CartaoPerfil {
@@ -73,11 +78,7 @@ export function montarCartaoDoDiagnostico(respostas: RespostasDiagnostico, emiti
     rotaIndicadaId,
     rotaId,
     primeiraEtapaId,
-    respostas: {
-      interesse: respostas.interesse,
-      situacao: respostas.situacao,
-      ritmo: respostas.ritmo,
-    },
+    respostas: { ...respostas },
     origem: 'diagnostico',
     emitidoEm,
   }

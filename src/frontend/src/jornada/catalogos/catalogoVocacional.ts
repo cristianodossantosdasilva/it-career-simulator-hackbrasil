@@ -95,7 +95,7 @@ export const RESPOSTAS_FOCO: Readonly<Record<string, string>> = {
 }
 
 /** Versão gravada no Cartão_de_Perfil. Muda quando perguntas, opções ou pesos mudam. */
-export const VERSAO_ROTEIRO = 'diagnostico-v1'
+export const VERSAO_ROTEIRO = 'consultor-v2'
 
 export interface OpcaoDiagnostico {
   id: string
@@ -109,55 +109,79 @@ export interface PerguntaRoteiro {
   opcoes: readonly OpcaoDiagnostico[]
 }
 
+export const ABERTURA_CONSULTOR = 'Vou te fazer algumas perguntas sobre você. Não tem resposta certa.'
+
+/** Cada opção soma 1 ponto para uma carreira. A última pergunta não pontua: só ajusta o texto da trilha. */
 export const ROTEIRO_DIAGNOSTICO: { versao: string; perguntas: readonly PerguntaRoteiro[] } = {
   versao: VERSAO_ROTEIRO,
   perguntas: [
     {
-      id: 'interesse',
-      enunciado: 'Que tipo de problema você gosta de resolver?',
+      id: 'papel-grupo',
+      enunciado: 'Num trabalho em grupo da escola, que papel você costuma assumir?',
       opcoes: [
-        { id: 'ajudar-pessoas', rotulo: 'Ajudar pessoas com tecnologia', pesos: { 'suporte-ti': 2 } },
-        { id: 'construir-programas', rotulo: 'Construir programas', pesos: { desenvolvimento: 2 } },
-        { id: 'encontrar-padroes', rotulo: 'Encontrar padrões em números', pesos: { dados: 2 } },
-        {
-          id: 'manter-servidores-redes',
-          rotulo: 'Manter servidores e redes funcionando',
-          pesos: { 'infraestrutura-nuvem': 2 },
-        },
+        { id: 'suporte-ti', rotulo: 'Explico para quem ficou com dúvida', pesos: { 'suporte-ti': 1 } },
+        { id: 'desenvolvimento', rotulo: 'Faço a parte criativa: slides, vídeo ou site', pesos: { 'desenvolvimento': 1 } },
+        { id: 'dados', rotulo: 'Pesquiso, organizo as fontes e monto as tabelas', pesos: { 'dados': 1 } },
+        { id: 'infraestrutura-nuvem', rotulo: 'Garanto que computador, projetor e som funcionem na hora', pesos: { 'infraestrutura-nuvem': 1 } },
       ],
     },
     {
-      id: 'situacao',
-      enunciado: 'Um colega não consegue abrir a pasta da equipe. O que você faz primeiro?',
+      id: 'materias',
+      enunciado: 'De quais matérias você mais gosta, ou com quais sofre menos?',
       opcoes: [
-        {
-          id: 'perguntar-o-que-aparece',
-          rotulo: 'Pergunto o que aparece na tela e desde quando',
-          pesos: { 'suporte-ti': 2 },
-        },
-        {
-          id: 'automatizar-verificacao',
-          rotulo: 'Penso em automatizar a verificação',
-          pesos: { desenvolvimento: 2 },
-        },
-        {
-          id: 'procurar-registros',
-          rotulo: 'Procuro registros do que mudou',
-          pesos: { dados: 1, 'infraestrutura-nuvem': 1 },
-        },
-        {
-          id: 'verificar-servidor-rede',
-          rotulo: 'Verifico o servidor e a rede',
-          pesos: { 'infraestrutura-nuvem': 2 },
-        },
+        { id: 'suporte-ti', rotulo: 'Português, redação e as de conversa e debate', pesos: { 'suporte-ti': 1 } },
+        { id: 'desenvolvimento', rotulo: 'Matemática e desafios de lógica', pesos: { 'desenvolvimento': 1 } },
+        { id: 'dados', rotulo: 'Matemática com gráficos, porcentagens e estatística', pesos: { 'dados': 1 } },
+        { id: 'infraestrutura-nuvem', rotulo: 'Física e as coisas práticas de montar e testar', pesos: { 'infraestrutura-nuvem': 1 } },
       ],
     },
     {
-      id: 'ritmo',
-      enunciado: 'Como você prefere começar?',
+      id: 'tempo-livre',
+      enunciado: 'No tempo livre, o que te prende por horas?',
       opcoes: [
-        { id: 'estudar', rotulo: 'Estudando um pouco antes', pesos: {} },
-        { id: 'praticar', rotulo: 'Indo direto para o chamado', pesos: {} },
+        { id: 'suporte-ti', rotulo: 'Ajudar família e amigos com celular, apps e contas', pesos: { 'suporte-ti': 1 } },
+        { id: 'desenvolvimento', rotulo: 'Criar coisas: mods de jogo, edição, sites, automações', pesos: { 'desenvolvimento': 1 } },
+        { id: 'dados', rotulo: 'Acompanhar estatísticas, rankings e comparar números', pesos: { 'dados': 1 } },
+        { id: 'infraestrutura-nuvem', rotulo: 'Montar ou melhorar PC, configurar rede, console ou servidor de jogo', pesos: { 'infraestrutura-nuvem': 1 } },
+      ],
+    },
+    {
+      id: 'elogio',
+      enunciado: 'Qual elogio te deixa mais orgulhoso?',
+      opcoes: [
+        { id: 'suporte-ti', rotulo: '"Obrigado pela paciência, você me salvou."', pesos: { 'suporte-ti': 1 } },
+        { id: 'desenvolvimento', rotulo: '"Que ideia boa! Foi você que fez?"', pesos: { 'desenvolvimento': 1 } },
+        { id: 'dados', rotulo: '"Como você percebeu isso?"', pesos: { 'dados': 1 } },
+        { id: 'infraestrutura-nuvem', rotulo: '"Com você cuidando, nada dá errado."', pesos: { 'infraestrutura-nuvem': 1 } },
+      ],
+    },
+    {
+      id: 'dia-trabalho',
+      enunciado: 'Como você imagina um bom dia de trabalho?',
+      opcoes: [
+        { id: 'suporte-ti', rotulo: 'Falando com muita gente, cada hora um problema diferente', pesos: { 'suporte-ti': 1 } },
+        { id: 'desenvolvimento', rotulo: 'Concentrado num projeto, vendo ele crescer', pesos: { 'desenvolvimento': 1 } },
+        { id: 'dados', rotulo: 'Investigando informações e apresentando conclusões', pesos: { 'dados': 1 } },
+        { id: 'infraestrutura-nuvem', rotulo: 'Cuidando de equipamentos e sistemas, com planejamento', pesos: { 'infraestrutura-nuvem': 1 } },
+      ],
+    },
+    {
+      id: 'incomodo',
+      enunciado: 'O que mais te incomodaria num trabalho?',
+      opcoes: [
+        { id: 'suporte-ti', rotulo: 'Passar o dia sozinho, sem falar com ninguém', pesos: { 'suporte-ti': 1 } },
+        { id: 'desenvolvimento', rotulo: 'Repetir sempre a mesma coisa, sem poder criar', pesos: { 'desenvolvimento': 1 } },
+        { id: 'dados', rotulo: 'Decidir no achismo, sem dados', pesos: { 'dados': 1 } },
+        { id: 'infraestrutura-nuvem', rotulo: 'Ver coisa quebrada e mal organizada', pesos: { 'infraestrutura-nuvem': 1 } },
+      ],
+    },
+    {
+      id: 'momento',
+      enunciado: 'Qual é o seu momento?',
+      opcoes: [
+        { id: 'trabalhar-logo', rotulo: 'Quero começar a trabalhar logo', pesos: {} },
+        { id: 'estudar-mais', rotulo: 'Vou fazer curso técnico ou faculdade', pesos: {} },
+        { id: 'conhecendo', rotulo: 'Ainda estou conhecendo as opções', pesos: {} },
       ],
     },
   ],
@@ -171,31 +195,40 @@ export const DIAGNOSTICO_RAPIDO: {
   respostas: Readonly<Record<IdPerguntaDiagnostico, string>>
   explicacao: string
 } = {
-  respostas: { interesse: 'ajudar-pessoas', situacao: 'perguntar-o-que-aparece', ritmo: 'praticar' },
+  respostas: {
+    'papel-grupo': 'suporte-ti',
+    materias: 'suporte-ti',
+    'tempo-livre': 'suporte-ti',
+    elogio: 'suporte-ti',
+    'dia-trabalho': 'suporte-ti',
+    incomodo: 'suporte-ti',
+    momento: 'trabalhar-logo',
+  },
   explicacao:
-    'O diagnóstico rápido usa as respostas padrão abaixo para levar você a uma missão em um passo. Você pode refazer o diagnóstico completo quando quiser, e o cartão novo substitui este.',
+    'O diagnóstico rápido usa as respostas padrão abaixo para levar você a uma missão em um passo. Você pode refazer o consultor quando quiser, e o cartão novo substitui este.',
 }
 
-/** Texto fixo por rota, o começo da justificativa da indicação. */
+/** Nome curto da carreira, usado na frase do resultado. */
 export const JUSTIFICATIVAS: Readonly<Record<IdRota, string>> = {
-  'suporte-ti':
-    'A rota Suporte de TI atende pessoas, investiga a causa de um problema e registra o que foi feito, na rotina da Aurora Logística.',
-  'infraestrutura-nuvem':
-    'A rota Infraestrutura e nuvem cuida de servidores, redes e serviços que precisam ficar no ar.',
-  desenvolvimento: 'A rota Desenvolvimento de software constrói e automatiza programas.',
-  dados: 'A rota Dados e análise procura padrões e explicações em números e registros.',
+  'suporte-ti': 'Suporte de TI atende pessoas, investiga a causa de um problema e registra o que foi feito.',
+  'infraestrutura-nuvem': 'Infraestrutura e nuvem cuida de servidores, redes e serviços que precisam ficar no ar.',
+  desenvolvimento: 'Desenvolvimento de software cria e automatiza programas.',
+  dados: 'Dados e análise procura padrões e explicações em números e registros.',
 }
 
-/** Complemento da justificativa conforme o ritmo escolhido. */
-export const TEXTOS_RITMO: Readonly<Record<'estudar' | 'praticar', string>> = {
-  estudar: 'Você prefere estudar antes: as Aulas ajudam a se preparar e o Plano de Carreira espera por você.',
-  praticar: 'Você prefere ir direto ao chamado: o Plano de Carreira mostra a primeira missão da rota.',
+/** Frase da trilha conforme o momento escolhido na última pergunta. */
+export const TEXTOS_MOMENTO: Readonly<Record<string, string>> = {
+  'trabalhar-logo': 'Você quer começar a trabalhar logo: comece pelo Lab, que mostra a rotina real da profissão.',
+  'estudar-mais': 'Você vai fazer curso técnico ou faculdade: use a trilha para chegar à aula já sabendo como é o trabalho.',
+  conhecendo: 'Você ainda está conhecendo as opções: experimente uma missão antes de decidir.',
 }
 
-export const TEXTO_REGRA_INDICACAO = 'A indicação soma pontos fixos por resposta. Não usa IA e não avalia você.'
+export const TEXTO_EM_CONSTRUCAO =
+  'Essa carreira chega em breve. Enquanto isso, comece pela rotina real da profissão em Suporte de TI, que tem muito em comum com ela.'
 
-export const TEXTO_PONTO_DE_PARTIDA =
-  'Esta indicação é um ponto de partida. A decisão de por onde seguir continua sendo sua.'
+export const TEXTO_REGRA_INDICACAO = 'A indicação é uma orientação, não um teste psicológico. A decisão é sua.'
+
+export const TEXTO_PONTO_DE_PARTIDA = 'Esta indicação é um ponto de partida. A decisão de por onde seguir continua sendo sua.'
 
 /** Rótulo da opção escolhida, ou nulo quando o identificador não existe nesta versão do roteiro. */
 export function rotuloDaResposta(pergunta: IdPerguntaDiagnostico, opcaoId: string): string | null {

@@ -1,5 +1,6 @@
 import { Icone } from '../../ui/Icone'
 import { type IdRota, rotaPorId } from '../catalogos/catalogoRotas'
+import { TEXTOS_MOMENTO } from '../catalogos/catalogoVocacional'
 import { useArmazenamentoJornada } from '../contextoArmazenamentoJornada'
 import { LinkInterno } from '../navegacao/LinkInterno'
 import { NOME_PAGINA, enderecoDe } from '../navegacao/rotas'
@@ -126,6 +127,9 @@ export function PaginaMinhaTrilha({ rota }: { rota: IdRota | null }) {
         </div>
         <p className="h2">{dadosRota.nome}</p>
         <p className="pagina-jornada-texto">{dadosRota.descricao}</p>
+        {cartao?.respostas.momento && TEXTOS_MOMENTO[cartao.respostas.momento] && (
+          <p className="pagina-jornada-texto">{TEXTOS_MOMENTO[cartao.respostas.momento]}</p>
+        )}
       </header>
 
       {ehSuporte ? (

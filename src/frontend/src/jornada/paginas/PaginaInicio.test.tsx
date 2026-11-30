@@ -32,7 +32,7 @@ describe('Página Início', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Início' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Descobrir minha profissão' })).toHaveAttribute('href', '/diagnostico')
     expect(screen.getByRole('button', { name: 'Ver uma missão agora' })).toBeInTheDocument()
-    expect(screen.getByText(/não é IA nem teste psicológico/)).toBeInTheDocument()
+    expect(screen.getByText(/não um teste psicológico/)).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Continuar minha trilha' })).not.toBeInTheDocument()
   })
 

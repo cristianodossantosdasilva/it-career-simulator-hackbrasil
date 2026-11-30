@@ -2,7 +2,8 @@ import { type RefObject, useEffect, useReducer, useRef } from 'react'
 import { Icone } from '../../ui/Icone'
 import { CATALOGO_ROTAS, type IdRota, rotaPorId } from '../catalogos/catalogoRotas'
 import {
-  JUSTIFICATIVAS,
+  ABERTURA_CONSULTOR,
+  TEXTO_EM_CONSTRUCAO,
   ROTEIRO_DIAGNOSTICO,
   TEXTO_REGRA_INDICACAO,
   type PerguntaRoteiro,
@@ -79,8 +80,8 @@ function PerguntaAtual({
 }
 
 /**
- * Página Diagnóstico: o consultor faz uma pergunta por vez, indica a profissão por regra fixa e leva
- * a pessoa para a trilha. Sem rede e sem IA.
+ * Página Diagnóstico: o consultor faz uma pergunta por vez, soma pontos por resposta e leva a pessoa
+ * para a trilha. Sem rede.
  */
 export function PaginaDiagnostico({ rota }: { rota: RotaDiagnostico }) {
   const { cartao, definirCartao, avisoGravacao, dispensarAvisoGravacao } = useArmazenamentoJornada()
@@ -101,6 +102,7 @@ export function PaginaDiagnostico({ rota }: { rota: RotaDiagnostico }) {
   const respostas = respostasCompletas(estado)
   const indicacao = respostas ? indicarRota(respostas) : null
   const rotaIndicada = indicacao ? rotaPorId(indicacao.rotaId) : null
+  const segunda = indicacao ? rotaPorId(indicacao.segundaId) : null
   const outrasRotas = CATALOGO_ROTAS.filter((item) => item.id !== indicacao?.rotaId)
 
   /** Grava o cartão como o diagnóstico sempre gravou e abre a trilha. `escolhida` é a profissão trocada à mão. */
@@ -121,7 +123,7 @@ export function PaginaDiagnostico({ rota }: { rota: RotaDiagnostico }) {
         <p className="pagina-jornada-texto">
           {rota.rapido
             ? 'Caminho curto: confirme as respostas padrão e perfil. Nada é enviado para fora deste navegador.'
-            : 'O consultor faz três perguntas curtas e indica por onde começar. Não há resposta certa, e nada é enviado para fora deste navegador.'}
+            : `${ABERTURA_CONSULTOR} Nada é enviado para fora deste navegador.`}
         </p>
       </header>
 
@@ -158,13 +160,21 @@ export function PaginaDiagnostico({ rota }: { rota: RotaDiagnostico }) {
       {!rota.rapido && estado.fase === 'indicacao' && indicacao && rotaIndicada && (
         <section className="consultor-resultado" aria-labelledby="diagnostico-indicacao-titulo">
           <h2 id="diagnostico-indicacao-titulo" ref={refTitulo} tabIndex={-1}>
-            A profissão que mais combina com o seu perfil é {rotaIndicada.nome}
+            Seu perfil combina com {rotaIndicada.nome}
           </h2>
           <p>
             <SeloStatus status={rotaIndicada.status} />
           </p>
-          <p className="pagina-jornada-texto">{JUSTIFICATIVAS[indicacao.rotaId]}</p>
-          <p className="muted">{TEXTO_REGRA_INDICACAO}</p>
+          <p className="pagina-jornada-texto">{indicacao.justificativa}</p>
+          {rotaIndicada.status !== 'disponivel' && <p className="pagina-jornada-texto">{TEXTO_EM_CONSTRUCAO}</p>}
+          {segunda && (
+            <p className="pagina-jornada-texto">
+              {indicacao.empate
+                ? `Deu empate com ${segunda.nome}: as duas carreiras tiveram a mesma pontuação.`
+                : `A segunda carreira mais próxima é ${segunda.nome}.`}
+            </p>
+          )}
+          <p className="muted consultor-nota">{TEXTO_REGRA_INDICACAO}</p>
           {avisoGravacao && (
             <AvisoHonesto acoes={[{ tipo: 'botao', rotulo: 'Entendi', aoClicar: dispensarAvisoGravacao }]}>
               {avisoGravacao}
