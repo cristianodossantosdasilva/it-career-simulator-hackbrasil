@@ -1,8 +1,9 @@
 import { type NivelId, LEVELS, aulaPorId } from '../../educacao/catalogoEducacional'
-import { type IdMissao, etapaDaMissao } from '../catalogos/catalogoRotas'
+import { type IdMissao, type IdRota, etapaDaMissao, rotaPorId } from '../catalogos/catalogoRotas'
 
 export type IdPagina =
   | 'inicio'
+  | 'minha-trilha'
   | 'carreira'
   | 'aprender'
   | 'praticar'
@@ -26,6 +27,7 @@ export type IdPagina =
 
 export type RotaResolvida =
   | { pagina: 'inicio' }
+  | { pagina: 'minha-trilha'; rota: IdRota | null }
   | { pagina: 'carreira' }
   | { pagina: 'aprender' }
   | { pagina: 'praticar' }
@@ -49,6 +51,7 @@ export type RotaResolvida =
 
 export const NOME_PAGINA: Record<IdPagina, string> = {
   inicio: 'Início',
+  'minha-trilha': 'Minha trilha',
   carreira: 'Carreira',
   aprender: 'Aprender',
   praticar: 'Praticar',
@@ -114,6 +117,11 @@ export function resolverEndereco(caminho: string, busca: string): RotaResolvida 
   const fixa = Object.hasOwn(PAGINAS_FIXAS, canonico) ? PAGINAS_FIXAS[canonico] : undefined
   if (fixa) return fixa
 
+  if (canonico === '/minha-trilha') {
+    // ?rota= so muda o que a pagina mostra; nunca libera missao de outra rota.
+    return { pagina: 'minha-trilha', rota: (rotaPorId(parametros.get('rota') as IdRota)?.id as IdRota | undefined) ?? null }
+  }
+
   if (canonico === '/diagnostico') {
     return {
       pagina: 'diagnostico',
@@ -169,6 +177,8 @@ export function enderecoDe(rota: RotaResolvida): string {
   switch (rota.pagina) {
     case 'inicio':
       return '/'
+    case 'minha-trilha':
+      return comBusca('/minha-trilha', [['rota', rota.rota]])
     case 'carreira':
       return '/carreira'
     case 'aprender':

@@ -12,6 +12,7 @@ import { PaginaDiagnostico } from './PaginaDiagnostico'
 import { PaginaHistorico } from './PaginaHistorico'
 import { PaginaInicio } from './PaginaInicio'
 import { PaginaMentor } from './PaginaMentor'
+import { PaginaMinhaTrilha } from './PaginaMinhaTrilha'
 import { PaginaMesa } from './PaginaMesa'
 import { PaginaPainel } from './PaginaPainel'
 import { PaginaPlanoDeCarreira } from './PaginaPlanoDeCarreira'
@@ -28,6 +29,8 @@ export function renderizarPaginaJornada(rota: RotaResolvida, portao: DecisaoPort
   switch (rota.pagina) {
     case 'inicio':
       return <PaginaInicio />
+    case 'minha-trilha':
+      return <PaginaMinhaTrilha rota={rota.rota} />
     case 'carreira':
       return <PaginaCarreira />
     case 'aprender':
