@@ -41,7 +41,8 @@ describe('PainelConsultorIA', () => {
     expect(corpo.historico).toEqual([])
     expect(corpo.perfil).toEqual({ carreira: 'suporte-ti' })
     // A pergunta do aluno também aparece na conversa.
-    expect(screen.getAllByText('Preciso saber programar?').length).toBeGreaterThan(1)
+    expect(screen.getAllByText('Preciso saber programar?')).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: 'Preciso saber programar?' })).not.toBeInTheDocument()
   })
 
   it('o campo livre envia a pergunta digitada com o histórico anterior', async () => {
@@ -54,7 +55,7 @@ describe('PainelConsultorIA', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Por onde eu começo?' }))
     await screen.findByText('Primeira resposta.')
     fireEvent.change(screen.getByLabelText('Sua pergunta sobre carreira'), { target: { value: 'E o salário?' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Perguntar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
     await screen.findByText('Segunda resposta.')
 
     const segundo = JSON.parse(String((espiao.mock.calls[1] as [string, RequestInit])[1].body)) as {

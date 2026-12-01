@@ -39,7 +39,7 @@ describe('Página Minha trilha', () => {
     expect(screen.getByRole('heading', { level: 1, name: NOME_PAGINA['minha-trilha'] })).toBeInTheDocument()
     expect(screen.getByText('Suporte de TI')).toBeInTheDocument()
 
-    const lista = screen.getByRole('list')
+    const lista = screen.getAllByRole('list').find((l) => !l.closest('.chat-consultor'))!
     const itens = within(lista).getAllByRole('listitem')
     expect(itens).toHaveLength(3)
 
@@ -72,7 +72,7 @@ describe('Página Minha trilha', () => {
     expect(links[0]).toHaveTextContent('Experimentar a trilha de Suporte de TI')
     expect(links[0]).toHaveAttribute('href', '/minha-trilha?rota=suporte-ti')
     // A prévia não tem botões. Os únicos botões da página são os do Consultor de Carreira.
-    expect(screen.queryAllByRole('button').filter((botao) => !botao.closest('.consultor-ia'))).toHaveLength(0)
+    expect(screen.queryAllByRole('button').filter((botao) => !botao.closest('.chat-consultor'))).toHaveLength(0)
   })
 
   it('prop rota tem prioridade sobre cartao.rotaIndicadaId', () => {
