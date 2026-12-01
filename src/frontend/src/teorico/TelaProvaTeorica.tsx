@@ -15,6 +15,8 @@ export interface PropsTelaProvaTeorica {
   /** Sair: o andamento fica salvo e pode ser retomado. */
   aoSair: () => void
   aoNovo?: () => void
+  /** No resultado, abre o módulo no tópico que precisa de revisão. */
+  aoRevisarTopico?: (topico: string) => void
   api?: ApiTeorico
 }
 
@@ -22,7 +24,7 @@ export interface PropsTelaProvaTeorica {
  * Tela de trabalho do nível Teórico: cabeçalho com "Questão X de N", barra de progresso fina, cronômetro
  * (prova padrão), mapa lateral e finalização com confirmação. Na Prática, o feedback é imediato.
  */
-export function TelaProvaTeorica({ config, titulo, retomar = false, aoSair, aoNovo, api = apiTeorico }: PropsTelaProvaTeorica) {
+export function TelaProvaTeorica({ config, titulo, retomar = false, aoSair, aoNovo, aoRevisarTopico, api = apiTeorico }: PropsTelaProvaTeorica) {
   const p = useProvaTeorica({ config, retomar, api })
   const [confirmando, setConfirmando] = useState(false)
   const titulos = useRef<HTMLHeadingElement>(null)
@@ -45,6 +47,7 @@ export function TelaProvaTeorica({ config, titulo, retomar = false, aoSair, aoNo
           aoRefazer={p.refazer}
           aoNovo={aoNovo ?? aoSair}
           aoSair={aoSair}
+          aoRevisarTopico={aoRevisarTopico}
           api={api}
         />
       </main>

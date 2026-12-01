@@ -12,18 +12,27 @@ interface Props {
   aoRefazer: () => void
   aoNovo: () => void
   aoSair: () => void
+  /** Quando há módulo teórico, abre a revisão no tópico com erros. */
+  aoRevisarTopico?: (topico: string) => void
   api?: ApiTeorico
 }
 
 const LIMITE_FORTE = 70
 
 /** Resultado da prova: nota, tempo, desempenho por domínio, fortes e fracos e revisão questão a questão. */
-export function ResultadoTeorico({ prova, resultado, respostas, titulo, aoRefazer, aoNovo, aoSair, api = apiTeorico }: Props) {
+export function ResultadoTeorico({ prova, resultado, respostas, titulo, aoRefazer, aoNovo, aoSair, aoRevisarTopico, api = apiTeorico }: Props) {
   const { correcao, duracaoSeg, encerradaPorTempo } = resultado
   const medio = correcao.total > 0 ? Math.round(duracaoSeg / correcao.total) : 0
   const dominios = correcao.porDominio.map((d) => ({ ...d, pct: d.total > 0 ? Math.round((100 * d.corretas) / d.total) : 0 }))
   const fortes = dominios.filter((d) => d.pct >= LIMITE_FORTE)
   const fracos = dominios.filter((d) => d.pct < LIMITE_FORTE)
+  // Foco sugerido: tópicos com questão errada ou em branco, do que mais errou para o que menos errou.
+  const errosPorTopico = new Map<string, number>()
+  for (const q of prova.questoes) {
+    const r = correcao.questoes.find((x) => x.id === q.id)
+    if (r && !r.correta) errosPorTopico.set(q.topico, (errosPorTopico.get(q.topico) ?? 0) + 1)
+  }
+  const foco = [...errosPorTopico.entries()].sort((a, b) => b[1] - a[1])
 
   return (
     <div className="teorico-resultado">
@@ -80,6 +89,31 @@ export function ResultadoTeorico({ prova, resultado, respostas, titulo, aoRefaze
           )}
         </section>
       </div>
+
+      <section className="teorico-bloco" aria-labelledby="teorico-foco">
+        <h2 id="teorico-foco">Foco sugerido</h2>
+        {foco.length === 0 ? (
+          <p className="teorico-dica">Você acertou tudo. Siga para o próximo módulo ou para os Simulados.</p>
+        ) : (
+          <>
+            <p className="teorico-dica">Comece revisando os tópicos em que você mais errou. Depois, responda de novo.</p>
+            <ul className="teorico-foco-lista">
+              {foco.map(([topico, erros]) => (
+                <li key={topico}>
+                  <span>
+                    <strong>{topico}</strong>: {erros} {erros === 1 ? 'questão' : 'questões'} para rever
+                  </span>
+                  {aoRevisarTopico && (
+                    <button type="button" className="teorico-botao teorico-botao-secundario" onClick={() => aoRevisarTopico(topico)}>
+                      Revisar no módulo
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
 
       <section className="teorico-bloco" aria-labelledby="teorico-revisao">
         <h2 id="teorico-revisao">Revisão questão a questão</h2>
