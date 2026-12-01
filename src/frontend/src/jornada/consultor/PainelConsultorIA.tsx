@@ -64,47 +64,47 @@ export function PainelConsultorIA({ carreira }: { carreira: string | null }) {
   }
 
   return (
-    <section className="chat-consultor" aria-labelledby={idTitulo}>
-      <header className="chat-topo">
-        <span className="chat-avatar" aria-hidden="true">
+    <section className="cc-consultor" aria-labelledby={idTitulo}>
+      <header className="cc-topo">
+        <span className="cc-avatar" aria-hidden="true">
           <Icone nome="mentor" tamanho={20} />
         </span>
-        <div className="chat-topo-texto">
-          <h2 id={idTitulo} className="chat-nome">
+        <div className="cc-topo-texto">
+          <h2 id={idTitulo} className="cc-nome">
             Consultor de Carreira
           </h2>
-          <p className="chat-status">
-            <span className="chat-status-ponto" aria-hidden="true" />
+          <p className="cc-status">
+            <span className="cc-status-ponto" aria-hidden="true" />
             {aguardando ? 'digitando...' : 'online agora'}
           </p>
         </div>
       </header>
-      <p className="chat-aviso">
+      <p className="cc-aviso">
         <Icone nome="info" tamanho={16} />
         <span>{AVISO_IA}</span>
       </p>
 
-      <div className="chat-mensagens">
-        <ol className="chat-lista" aria-live="polite" aria-label="Conversa com o Consultor de Carreira">
-          <li className="chat-linha chat-linha-consultor">
-            <div className="chat-bolha">
+      <div className="cc-mensagens">
+        <ol className="cc-lista" aria-live="polite" aria-label="Conversa com o Consultor de Carreira">
+          <li className="cc-linha cc-linha-consultor">
+            <div className="cc-bolha">
               <p>{boasVindas(carreira)}</p>
             </div>
           </li>
           {conversa.map((m, indice) => (
-            <li key={indice} className={`chat-linha chat-linha-${m.papel}`}>
+            <li key={indice} className={`cc-linha cc-linha-${m.papel}`}>
               <span className="sr-only">{m.papel === 'aluno' ? 'Você disse:' : 'Consultor respondeu:'}</span>
-              <div className="chat-bolha">
+              <div className="cc-bolha">
                 <p>{m.texto}</p>
-                <span className="chat-hora" aria-hidden="true">
+                <span className="cc-hora" aria-hidden="true">
                   {m.hora}
                 </span>
               </div>
             </li>
           ))}
           {aguardando && (
-            <li className="chat-linha chat-linha-consultor">
-              <div className="chat-bolha chat-digitando" role="status" aria-label="O consultor está digitando">
+            <li className="cc-linha cc-linha-consultor">
+              <div className="cc-bolha cc-digitando" role="status" aria-label="O consultor está digitando">
                 <span />
                 <span />
                 <span />
@@ -116,32 +116,32 @@ export function PainelConsultorIA({ carreira }: { carreira: string | null }) {
       </div>
 
       {esgotou ? (
-        <p className="chat-limite">Esta conversa chegou ao limite. Recarregue a página para começar outra.</p>
+        <p className="cc-limite">Esta conversa chegou ao limite. Recarregue a página para começar outra.</p>
       ) : (
         <>
           {prontas.length > 0 && (
-            <div className="chat-rapidas" role="group" aria-label="Perguntas prontas">
+            <div className="cc-rapidas" role="group" aria-label="Perguntas prontas">
               {prontas.map((pergunta) => (
-                <button key={pergunta} type="button" className="chat-rapida" disabled={aguardando} onClick={() => void enviar(pergunta)}>
+                <button key={pergunta} type="button" className="cc-rapida" disabled={aguardando} onClick={() => void enviar(pergunta)}>
                   {pergunta}
                 </button>
               ))}
             </div>
           )}
-          <form className="chat-compositor" onSubmit={aoEnviar}>
+          <form className="cc-compositor" onSubmit={aoEnviar}>
             <label htmlFor={idCampo} className="sr-only">
               Sua pergunta sobre carreira
             </label>
             <input
               id={idCampo}
-              className="chat-campo"
+              className="cc-campo"
               value={texto}
               maxLength={500}
               autoComplete="off"
               placeholder="Escreva sua pergunta sobre carreira"
               onChange={(e) => setTexto(e.target.value)}
             />
-            <button type="submit" className="chat-enviar" aria-label="Enviar" disabled={aguardando || !texto.trim()}>
+            <button type="submit" className="cc-enviar" aria-label="Enviar" disabled={aguardando || !texto.trim()}>
               <Icone nome="avancar" tamanho={20} />
             </button>
           </form>
