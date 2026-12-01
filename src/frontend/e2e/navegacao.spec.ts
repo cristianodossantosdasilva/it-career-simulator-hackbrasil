@@ -201,12 +201,12 @@ test.describe('Fluxo completo com o servidor local', () => {
 
     for (const rotulo of [
       'Explico para quem ficou com dúvida',
-      'Português, redação e as de conversa e debate',
+      'Comunicação, escrita e conversas',
       'Ajudar família e amigos com celular, apps e contas',
       '"Obrigado pela paciência, você me salvou."',
-      'Falando com muita gente, cada hora um problema diferente',
+      'Conversando com muita gente, cada hora um problema diferente',
       'Passar o dia sozinho, sem falar com ninguém',
-      'Quero começar a trabalhar logo',
+      'Quero entrar na área logo',
     ]) {
       await ativarPorTeclado(page, page.getByRole('button', { name: rotulo, exact: true }))
     }

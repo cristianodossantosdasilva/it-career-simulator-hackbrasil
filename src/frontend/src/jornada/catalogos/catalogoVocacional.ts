@@ -12,9 +12,9 @@ import type { IdRota } from './catalogoRotas'
 export const TEXTOS_HOME = {
   marca: 'IT Career Simulator',
   contexto: 'Aurora Logística, empresa fictícia com dados sintéticos',
-  titulo: 'Descubra uma profissão fazendo o trabalho',
+  titulo: 'Experimente uma carreira em TI antes de escolher',
   lead:
-    'Antes de escolher uma formação, experimente a rotina de uma profissão em um ambiente simulado, com chamados, ferramentas e decisões que você revê depois.',
+    'Antes de escolher um curso, viva a rotina de uma profissão de TI num ambiente simulado, com chamados, ferramentas e decisões que você revê depois.',
   comecar: 'Começar a experiência de Suporte Técnico',
   irDireto: 'Ir direto ao laboratório',
   jornadaTitulo: 'Uma jornada em cinco passos',
@@ -117,22 +117,22 @@ export const ROTEIRO_DIAGNOSTICO: { versao: string; perguntas: readonly Pergunta
   perguntas: [
     {
       id: 'papel-grupo',
-      enunciado: 'Num trabalho em grupo da escola, que papel você costuma assumir?',
+      enunciado: 'Quando você faz algo em grupo, que papel costuma assumir?',
       opcoes: [
         { id: 'suporte-ti', rotulo: 'Explico para quem ficou com dúvida', pesos: { 'suporte-ti': 1 } },
-        { id: 'desenvolvimento', rotulo: 'Faço a parte criativa: slides, vídeo ou site', pesos: { 'desenvolvimento': 1 } },
-        { id: 'dados', rotulo: 'Pesquiso, organizo as fontes e monto as tabelas', pesos: { 'dados': 1 } },
+        { id: 'desenvolvimento', rotulo: 'Cuido da parte criativa: slides, vídeo ou site', pesos: { 'desenvolvimento': 1 } },
+        { id: 'dados', rotulo: 'Pesquiso, organizo as informações e monto as tabelas', pesos: { 'dados': 1 } },
         { id: 'infraestrutura-nuvem', rotulo: 'Garanto que computador, projetor e som funcionem na hora', pesos: { 'infraestrutura-nuvem': 1 } },
       ],
     },
     {
       id: 'materias',
-      enunciado: 'De quais matérias você mais gosta, ou com quais sofre menos?',
+      enunciado: 'Que tipo de assunto você mais curte, ou com qual sofre menos?',
       opcoes: [
-        { id: 'suporte-ti', rotulo: 'Português, redação e as de conversa e debate', pesos: { 'suporte-ti': 1 } },
-        { id: 'desenvolvimento', rotulo: 'Matemática e desafios de lógica', pesos: { 'desenvolvimento': 1 } },
-        { id: 'dados', rotulo: 'Matemática com gráficos, porcentagens e estatística', pesos: { 'dados': 1 } },
-        { id: 'infraestrutura-nuvem', rotulo: 'Física e as coisas práticas de montar e testar', pesos: { 'infraestrutura-nuvem': 1 } },
+        { id: 'suporte-ti', rotulo: 'Comunicação, escrita e conversas', pesos: { 'suporte-ti': 1 } },
+        { id: 'desenvolvimento', rotulo: 'Lógica e desafios de raciocínio', pesos: { 'desenvolvimento': 1 } },
+        { id: 'dados', rotulo: 'Números, gráficos e estatística', pesos: { 'dados': 1 } },
+        { id: 'infraestrutura-nuvem', rotulo: 'Coisas práticas de montar, ligar e testar', pesos: { 'infraestrutura-nuvem': 1 } },
       ],
     },
     {
@@ -157,9 +157,9 @@ export const ROTEIRO_DIAGNOSTICO: { versao: string; perguntas: readonly Pergunta
     },
     {
       id: 'dia-trabalho',
-      enunciado: 'Como você imagina um bom dia de trabalho?',
+      enunciado: 'Como seria um dia ideal para você?',
       opcoes: [
-        { id: 'suporte-ti', rotulo: 'Falando com muita gente, cada hora um problema diferente', pesos: { 'suporte-ti': 1 } },
+        { id: 'suporte-ti', rotulo: 'Conversando com muita gente, cada hora um problema diferente', pesos: { 'suporte-ti': 1 } },
         { id: 'desenvolvimento', rotulo: 'Concentrado num projeto, vendo ele crescer', pesos: { 'desenvolvimento': 1 } },
         { id: 'dados', rotulo: 'Investigando informações e apresentando conclusões', pesos: { 'dados': 1 } },
         { id: 'infraestrutura-nuvem', rotulo: 'Cuidando de equipamentos e sistemas, com planejamento', pesos: { 'infraestrutura-nuvem': 1 } },
@@ -167,7 +167,7 @@ export const ROTEIRO_DIAGNOSTICO: { versao: string; perguntas: readonly Pergunta
     },
     {
       id: 'incomodo',
-      enunciado: 'O que mais te incomodaria num trabalho?',
+      enunciado: 'O que mais te incomodaria no dia a dia?',
       opcoes: [
         { id: 'suporte-ti', rotulo: 'Passar o dia sozinho, sem falar com ninguém', pesos: { 'suporte-ti': 1 } },
         { id: 'desenvolvimento', rotulo: 'Repetir sempre a mesma coisa, sem poder criar', pesos: { 'desenvolvimento': 1 } },
@@ -179,7 +179,7 @@ export const ROTEIRO_DIAGNOSTICO: { versao: string; perguntas: readonly Pergunta
       id: 'momento',
       enunciado: 'Qual é o seu momento?',
       opcoes: [
-        { id: 'trabalhar-logo', rotulo: 'Quero começar a trabalhar logo', pesos: {} },
+        { id: 'trabalhar-logo', rotulo: 'Quero entrar na área logo', pesos: {} },
         { id: 'estudar-mais', rotulo: 'Vou fazer curso técnico ou faculdade', pesos: {} },
         { id: 'conhecendo', rotulo: 'Ainda estou conhecendo as opções', pesos: {} },
       ],
@@ -218,7 +218,7 @@ export const JUSTIFICATIVAS: Readonly<Record<IdRota, string>> = {
 
 /** Frase da trilha conforme o momento escolhido na última pergunta. */
 export const TEXTOS_MOMENTO: Readonly<Record<string, string>> = {
-  'trabalhar-logo': 'Você quer começar a trabalhar logo: comece pelo Lab, que mostra a rotina real da profissão.',
+  'trabalhar-logo': 'Você quer entrar na área logo: comece pelo Lab, que mostra a rotina real da profissão.',
   'estudar-mais': 'Você vai fazer curso técnico ou faculdade: use a trilha para chegar à aula já sabendo como é o trabalho.',
   conhecendo: 'Você ainda está conhecendo as opções: experimente uma missão antes de decidir.',
 }

@@ -36,15 +36,15 @@ function responder(rotulo: string) {
 
 const SUPORTE = [
   'Explico para quem ficou com dúvida',
-  'Português, redação e as de conversa e debate',
+  'Comunicação, escrita e conversas',
   'Ajudar família e amigos com celular, apps e contas',
   '"Obrigado pela paciência, você me salvou."',
-  'Falando com muita gente, cada hora um problema diferente',
+  'Conversando com muita gente, cada hora um problema diferente',
   'Passar o dia sozinho, sem falar com ninguém',
 ]
 const DESENVOLVIMENTO = [
-  'Faço a parte criativa: slides, vídeo ou site',
-  'Matemática e desafios de lógica',
+  'Cuido da parte criativa: slides, vídeo ou site',
+  'Lógica e desafios de raciocínio',
   'Criar coisas: mods de jogo, edição, sites, automações',
   '"Que ideia boa! Foi você que fez?"',
   'Concentrado num projeto, vendo ele crescer',
@@ -53,7 +53,7 @@ const DESENVOLVIMENTO = [
 
 function diagnosticoDeSuporte() {
   for (const r of SUPORTE) responder(r)
-  responder('Quero começar a trabalhar logo')
+  responder('Quero entrar na área logo')
 }
 
 function diagnosticoDeDesenvolvimento() {
@@ -80,10 +80,10 @@ describe('Página Diagnóstico (consultor)', () => {
     responder(SUPORTE[0])
     expect(screen.getByText('Pergunta 2 de 7')).toBeInTheDocument()
     // O foco acompanha a pergunta nova.
-    expect(document.activeElement?.textContent).toMatch(/matérias/)
+    expect(document.activeElement?.textContent).toMatch(/assunto/)
 
     for (const r of SUPORTE.slice(1)) responder(r)
-    responder('Quero começar a trabalhar logo')
+    responder('Quero entrar na área logo')
 
     expect(screen.getByRole('heading', { level: 2, name: 'Seu perfil combina com Suporte de TI' })).toHaveFocus()
     expect(screen.getByText(TEXTO_REGRA_INDICACAO)).toBeInTheDocument()

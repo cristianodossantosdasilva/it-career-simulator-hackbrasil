@@ -57,7 +57,7 @@ describe('Cálculo da indicação', () => {
     expect(ind.rotaId).toBe('dados')
     expect(ind.segundaId).toBe('suporte-ti')
     expect(ind.justificativa).toMatch(/^Seu perfil combina com Dados e análise, porque você escolheu /)
-    expect(ind.justificativa).toContain('Pesquiso, organizo as fontes e monto as tabelas')
+    expect(ind.justificativa).toContain('Pesquiso, organizo as informações e monto as tabelas')
     expect((ind.justificativa.match(/"/g) ?? []).length).toBe(6)
   })
 
